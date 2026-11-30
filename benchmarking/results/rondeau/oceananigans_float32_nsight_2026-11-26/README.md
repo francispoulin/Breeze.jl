@@ -22,6 +22,9 @@ ten captured steps and divides by ten.
 efficiency = 100 × T_base/T_compared with the slower rank): [kernel_scaling_1_vs_2gpu.md](kernel_scaling_1_vs_2gpu.md)
 (CSV: kernel_scaling_1_vs_2gpu.csv).
 
+**Where NCCL is called inside the nonhydrostatic pressure correction** (NVTX nesting on 2 GPUs,
+with call stacks into Oceananigans v0.117.2): [nccl_call_stacks.md](nccl_call_stacks.md).
+
 ## Launches
 
 | Case | State | Maximum absolute w | GPUs | Other users' processes on these GPUs |
