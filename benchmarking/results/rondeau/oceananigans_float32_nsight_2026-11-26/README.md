@@ -22,6 +22,11 @@ ten captured steps and divides by ten.
 efficiency = 100 × T_base/T_compared with the slower rank): [kernel_scaling_1_vs_2gpu.md](kernel_scaling_1_vs_2gpu.md)
 (CSV: kernel_scaling_1_vs_2gpu.csv).
 
+**2-GPU nonhydrostatic kernels ranked by time per RK3 stage** (one row per kernel and call site,
+greatest first; rows sum to the stage's kernel time): [kernels_per_stage.md](kernels_per_stage.md)
+(CSV: kernels_per_stage.csv). Written by `benchmarking/distributed/kernel_stage_table.py` from the
+existing SQLite exports on 2026-11-30; no new capture.
+
 **Where NCCL is called inside the nonhydrostatic pressure correction** (NVTX nesting on 2 GPUs,
 with call stacks into Oceananigans v0.117.2): [nccl_call_stacks.md](nccl_call_stacks.md).
 

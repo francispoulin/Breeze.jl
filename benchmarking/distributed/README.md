@@ -32,6 +32,12 @@ NVTX domain instead of `Breeze`.
 `kernel_step_table.py analysis.json` turns the per-rank kernel totals from `analyze_nvtx.py` into
 GPU milliseconds and launches per time step for every kernel (`kernels_per_step.md` and `.csv`).
 
+`kernel_stage_table.py captures.json [case ...]` ranks kernels by GPU milliseconds per RK3 stage,
+one row per kernel and call site (innermost host-method range › innermost `call/` range), greatest
+first (`kernels_per_stage.md` and `.csv`). Kernels never nest, so each launch is counted once and the
+rows sum to the stage's kernel time; nested NVTX ranges only label call sites. Each stage ends at an
+outermost `update_state!` inside `time_step!`.
+
 ## Requirements
 
 - Julia ≥ 1.11.9.
