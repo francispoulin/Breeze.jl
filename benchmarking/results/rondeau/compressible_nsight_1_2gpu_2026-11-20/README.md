@@ -16,6 +16,11 @@ ten steps (cudaProfilerApi start/stop).
 (CSV: kernels_per_step.csv). Each entry sums all launches of a kernel during the
 ten captured steps and divides by ten.
 
+**2-GPU compressible explicit kernels ranked by time per RK3 stage** (one row per kernel and call
+site, greatest first; rows sum to the stage's kernel time): [kernels_per_stage.md](kernels_per_stage.md)
+(CSV: kernels_per_stage.csv). Written by `benchmarking/distributed/kernel_stage_table.py` from the
+existing SQLite exports on 2026-12-01; no new capture.
+
 **1-GPU vs 2-GPU per-kernel comparison** (difference in ms and %, weak-scaling
 efficiency = 100 × T₁/T₂ with the slower rank): [kernel_scaling_1_vs_2gpu.md](kernel_scaling_1_vs_2gpu.md)
 (CSV: kernel_scaling_1_vs_2gpu.csv).

@@ -1,0 +1,75 @@
+case,rank,kernel,call_site,stages,launches_per_stage,milliseconds_per_stage
+explicit_2g,0,gpu_broadcast_kernel_cartesian,store_initial_state!,30,2.0,3.7886073
+explicit_2g,1,gpu_broadcast_kernel_cartesian,store_initial_state!,30,2.0,3.7865176666666667
+explicit_2g,0,gpu_broadcast_kernel_cartesian,compute_auxiliary_thermodynamic_variables! › fill_halo_regions!,30,6.0,0.19591626666666664
+explicit_2g,1,gpu_broadcast_kernel_cartesian,compute_auxiliary_thermodynamic_variables! › fill_halo_regions!,30,6.0,0.19612176666666667
+explicit_2g,0,gpu__copy_from_buffer_,compute_auxiliary_dynamics_variables! › fill_halo_regions!,30,8.0,0.45367746666666664
+explicit_2g,1,gpu__copy_from_buffer_,compute_auxiliary_dynamics_variables! › fill_halo_regions!,30,8.0,0.4523977333333333
+explicit_2g,0,gpu__fill_bottom_and_top_halo_,update_state! › fill_halo_regions!,30,6.0,0.055947366666666665
+explicit_2g,1,gpu__fill_bottom_and_top_halo_,update_state! › fill_halo_regions!,30,6.0,0.05528026666666666
+explicit_2g,0,gpu_compute_potential_temperature_tendency_,compute_thermodynamic_tendency!,30,1.0,13.019537233333333
+explicit_2g,1,gpu_compute_potential_temperature_tendency_,compute_thermodynamic_tendency!,30,1.0,13.026098266666667
+explicit_2g,0,ncclDevKernel_SendRecv,compute_auxiliary_dynamics_variables! › fill_halo_regions!,30,4.0,0.9878570999999999
+explicit_2g,1,ncclDevKernel_SendRecv,compute_auxiliary_dynamics_variables! › fill_halo_regions!,30,4.0,0.9847523666666667
+explicit_2g,0,gpu__fill_periodic_south_and_north_halo_,compute_auxiliary_dynamics_variables! › fill_halo_regions!,30,4.0,0.09850983333333334
+explicit_2g,1,gpu__fill_periodic_south_and_north_halo_,compute_auxiliary_dynamics_variables! › fill_halo_regions!,30,4.0,0.0980706
+explicit_2g,0,gpu__compute_temperature_and_pressure_,compute_auxiliary_dynamics_variables!,30,1.0,3.8219351666666666
+explicit_2g,1,gpu__compute_temperature_and_pressure_,compute_auxiliary_dynamics_variables!,30,1.0,3.820435333333333
+explicit_2g,0,gpu_broadcast_kernel_cartesian,compute_auxiliary_dynamics_variables! › fill_halo_regions!,30,8.0,0.2609590666666667
+explicit_2g,1,gpu_broadcast_kernel_cartesian,compute_auxiliary_dynamics_variables! › fill_halo_regions!,30,8.0,0.2623952666666666
+explicit_2g,0,ncclDevKernel_SendRecv,update_state! › fill_halo_regions!,30,6.0,1.6738196333333333
+explicit_2g,1,ncclDevKernel_SendRecv,update_state! › fill_halo_regions!,30,6.0,1.6709386666666668
+explicit_2g,0,gpu__fill_bottom_and_top_halo_,compute_total_density! › fill_halo_regions!,30,1.0,0.006128999999999999
+explicit_2g,1,gpu__fill_bottom_and_top_halo_,compute_total_density! › fill_halo_regions!,30,1.0,0.006169333333333333
+explicit_2g,0,gpu__fill_bottom_and_top_halo_,compute_velocities! › fill_halo_regions!,30,6.0,0.047926899999999995
+explicit_2g,1,gpu__fill_bottom_and_top_halo_,compute_velocities! › fill_halo_regions!,30,6.0,0.04865833333333333
+explicit_2g,0,gpu__fill_periodic_south_and_north_halo_,update_state! › fill_halo_regions!,30,6.0,0.1580484
+explicit_2g,1,gpu__fill_periodic_south_and_north_halo_,update_state! › fill_halo_regions!,30,6.0,0.16360509999999998
+explicit_2g,0,gpu__compute_auxiliary_thermodynamic_variables_,compute_auxiliary_thermodynamic_variables!,30,1.0,4.319234333333333
+explicit_2g,1,gpu__compute_auxiliary_thermodynamic_variables_,compute_auxiliary_thermodynamic_variables!,30,1.0,4.315395933333333
+explicit_2g,0,gpu_compute_y_momentum_tendency_,compute_momentum_tendencies!,30,1.0,11.1573462
+explicit_2g,1,gpu_compute_y_momentum_tendency_,compute_momentum_tendencies!,30,1.0,11.1623448
+explicit_2g,0,gpu_broadcast_kernel_cartesian,update_state! › fill_halo_regions!,30,12.0,0.4479858666666666
+explicit_2g,1,gpu_broadcast_kernel_cartesian,update_state! › fill_halo_regions!,30,12.0,0.4486227666666666
+explicit_2g,0,gpu__copy_from_buffer_,compute_total_density! › fill_halo_regions!,30,2.0,0.11234133333333333
+explicit_2g,1,gpu__copy_from_buffer_,compute_total_density! › fill_halo_regions!,30,2.0,0.11219926666666666
+explicit_2g,0,gpu__copy_from_buffer_,compute_velocities! › fill_halo_regions!,30,14.0,0.793557
+explicit_2g,1,gpu__copy_from_buffer_,compute_velocities! › fill_halo_regions!,30,14.0,0.7913928
+explicit_2g,0,ncclDevKernel_SendRecv,compute_velocities! › fill_halo_regions!,30,7.0,1.6838065
+explicit_2g,1,ncclDevKernel_SendRecv,compute_velocities! › fill_halo_regions!,30,7.0,1.6775187333333332
+explicit_2g,0,ncclDevKernel_SendRecv,compute_total_density! › fill_halo_regions!,30,1.0,0.2842398
+explicit_2g,1,ncclDevKernel_SendRecv,compute_total_density! › fill_halo_regions!,30,1.0,0.37445826666666665
+explicit_2g,0,gpu__fill_periodic_south_and_north_halo_,compute_total_density! › fill_halo_regions!,30,1.0,0.0234675
+explicit_2g,1,gpu__fill_periodic_south_and_north_halo_,compute_total_density! › fill_halo_regions!,30,1.0,0.0233418
+explicit_2g,0,gpu_compute_scalar_tendency_,compute_tendencies!,30,1.0,11.021695233333332
+explicit_2g,1,gpu_compute_scalar_tendency_,compute_tendencies!,30,1.0,11.024338599999998
+explicit_2g,0,gpu__compute_density_tendency_,compute_dynamics_tendency!,30,1.0,1.6764667666666666
+explicit_2g,1,gpu__compute_density_tendency_,compute_dynamics_tendency!,30,1.0,1.6752306
+explicit_2g,0,gpu__fill_periodic_south_and_north_halo_,compute_velocities! › fill_halo_regions!,30,7.0,0.1782713
+explicit_2g,1,gpu__fill_periodic_south_and_north_halo_,compute_velocities! › fill_halo_regions!,30,7.0,0.18110336666666665
+explicit_2g,0,gpu__ssp_rk3_substep_,ssp_rk3_substep!,30,6.0,10.078914966666666
+explicit_2g,1,gpu__ssp_rk3_substep_,ssp_rk3_substep!,30,6.0,10.079240633333333
+explicit_2g,0,gpu__fill_bottom_and_top_halo_,compute_auxiliary_thermodynamic_variables! › fill_halo_regions!,30,3.0,0.0225104
+explicit_2g,1,gpu__fill_bottom_and_top_halo_,compute_auxiliary_thermodynamic_variables! › fill_halo_regions!,30,3.0,0.022886266666666665
+explicit_2g,0,gpu_broadcast_kernel_cartesian,compute_velocities! › fill_halo_regions!,30,14.0,0.4693994666666666
+explicit_2g,1,gpu_broadcast_kernel_cartesian,compute_velocities! › fill_halo_regions!,30,14.0,0.4684235333333333
+explicit_2g,0,gpu__compute_z_bcs_,time_step!,30,3.0,0.0184638
+explicit_2g,1,gpu__compute_z_bcs_,time_step!,30,3.0,0.018614266666666664
+explicit_2g,0,gpu_broadcast_kernel_cartesian,compute_total_density! › fill_halo_regions!,30,2.0,0.0647311
+explicit_2g,1,gpu_broadcast_kernel_cartesian,compute_total_density! › fill_halo_regions!,30,2.0,0.06518226666666667
+explicit_2g,0,gpu__compute_total_density_,compute_total_density!,30,1.0,1.2773405333333332
+explicit_2g,1,gpu__compute_total_density_,compute_total_density!,30,1.0,1.2761719333333332
+explicit_2g,0,gpu__copy_from_buffer_,compute_auxiliary_thermodynamic_variables! › fill_halo_regions!,30,6.0,0.3396847333333333
+explicit_2g,1,gpu__copy_from_buffer_,compute_auxiliary_thermodynamic_variables! › fill_halo_regions!,30,6.0,0.33939939999999996
+explicit_2g,0,gpu_compute_z_momentum_tendency_,compute_momentum_tendencies!,30,1.0,11.371077733333331
+explicit_2g,1,gpu_compute_z_momentum_tendency_,compute_momentum_tendencies!,30,1.0,11.376909966666666
+explicit_2g,0,ncclDevKernel_SendRecv,compute_auxiliary_thermodynamic_variables! › fill_halo_regions!,30,3.0,0.7234122666666667
+explicit_2g,1,ncclDevKernel_SendRecv,compute_auxiliary_thermodynamic_variables! › fill_halo_regions!,30,3.0,0.7212539
+explicit_2g,0,gpu_compute_x_momentum_tendency_,compute_momentum_tendencies!,30,1.0,11.0285122
+explicit_2g,1,gpu_compute_x_momentum_tendency_,compute_momentum_tendencies!,30,1.0,11.027367966666667
+explicit_2g,0,gpu__fill_bottom_and_top_halo_,compute_auxiliary_dynamics_variables! › fill_halo_regions!,30,4.0,0.031408766666666664
+explicit_2g,1,gpu__fill_bottom_and_top_halo_,compute_auxiliary_dynamics_variables! › fill_halo_regions!,30,4.0,0.031485566666666666
+explicit_2g,0,gpu__fill_periodic_south_and_north_halo_,compute_auxiliary_thermodynamic_variables! › fill_halo_regions!,30,3.0,0.07549589999999999
+explicit_2g,1,gpu__fill_periodic_south_and_north_halo_,compute_auxiliary_thermodynamic_variables! › fill_halo_regions!,30,3.0,0.07536123333333333
+explicit_2g,0,gpu__compute_velocities_,compute_velocities!,30,1.0,3.035275333333333
+explicit_2g,1,gpu__compute_velocities_,compute_velocities!,30,1.0,3.0362328666666665
