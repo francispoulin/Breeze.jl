@@ -1,0 +1,89 @@
+case,rank,kernel,call_site,stages,launches_per_stage,milliseconds_per_stage
+anelastic_2g,0,gpu__fill_periodic_south_and_north_halo_,compute_pressure_correction! › fill_halo_regions!,30,4.0,0.10268816666666666
+anelastic_2g,1,gpu__fill_periodic_south_and_north_halo_,compute_pressure_correction! › fill_halo_regions!,30,4.0,0.1024387
+anelastic_2g,0,gpu__copy_real_component_,solve_for_anelastic_pressure! › solve!,30,1.0,1.2432359
+anelastic_2g,1,gpu__copy_real_component_,solve_for_anelastic_pressure! › solve!,30,1.0,1.2430506666666665
+anelastic_2g,0,gpu__fill_bottom_and_top_halo_,compute_auxiliary_thermodynamic_variables! › fill_halo_regions!,30,3.0,0.022456499999999997
+anelastic_2g,1,gpu__fill_bottom_and_top_halo_,compute_auxiliary_thermodynamic_variables! › fill_halo_regions!,30,3.0,0.02290633333333333
+anelastic_2g,0,gpu__compute_z_bcs_,time_step!,30,3.0,0.0182155
+anelastic_2g,1,gpu__compute_z_bcs_,time_step!,30,3.0,0.018322933333333333
+anelastic_2g,0,gpu_broadcast_kernel_cartesian,solve_for_anelastic_pressure! › solve!,30,2.0,1.7937365
+anelastic_2g,1,gpu_broadcast_kernel_cartesian,solve_for_anelastic_pressure! › solve!,30,2.0,1.7935260333333332
+anelastic_2g,0,gpu_solve_batched_tridiagonal_system_kernel_,solve_for_anelastic_pressure! › solve!,30,1.0,4.801469366666667
+anelastic_2g,1,gpu_solve_batched_tridiagonal_system_kernel_,solve_for_anelastic_pressure! › solve!,30,1.0,4.797206399999999
+anelastic_2g,0,gpu__pack_buffer_x_to_y_,solve_for_anelastic_pressure! › solve!,30,1.0,4.466950766666667
+anelastic_2g,1,gpu__pack_buffer_x_to_y_,solve_for_anelastic_pressure! › solve!,30,1.0,4.4700736
+anelastic_2g,0,gpu_compute_potential_temperature_tendency_,compute_thermodynamic_tendency!,30,1.0,12.339731466666667
+anelastic_2g,1,gpu_compute_potential_temperature_tendency_,compute_thermodynamic_tendency!,30,1.0,12.362130533333332
+anelastic_2g,0,scal_kernel_ref,solve_for_anelastic_pressure! › solve!,30,2.0,3.1114683999999997
+anelastic_2g,1,scal_kernel_ref,solve_for_anelastic_pressure! › solve!,30,2.0,3.1112598333333334
+anelastic_2g,0,ncclDevKernel_SendRecv,solve_for_anelastic_pressure! › solve!,30,2.0,14.549924799999998
+anelastic_2g,1,ncclDevKernel_SendRecv,solve_for_anelastic_pressure! › solve!,30,2.0,14.483539066666667
+anelastic_2g,0,gpu__fill_periodic_south_and_north_halo_,compute_velocities! › fill_halo_regions!,30,6.0,0.15971396666666665
+anelastic_2g,1,gpu__fill_periodic_south_and_north_halo_,compute_velocities! › fill_halo_regions!,30,6.0,0.15478363333333334
+anelastic_2g,0,gpu__unpack_buffer_x_from_y_,solve_for_anelastic_pressure! › solve!,30,1.0,1.6540469666666666
+anelastic_2g,1,gpu__unpack_buffer_x_from_y_,solve_for_anelastic_pressure! › solve!,30,1.0,1.6529580666666666
+anelastic_2g,0,partial_mapreduce_grid,solve_for_anelastic_pressure! › solve!,30,2.0,1.4111307999999998
+anelastic_2g,1,partial_mapreduce_grid,solve_for_anelastic_pressure! › solve!,30,2.0,1.4117457333333332
+anelastic_2g,0,gpu__compute_anelastic_source_term_,compute_anelastic_source_term!,30,1.0,2.0335495999999997
+anelastic_2g,1,gpu__compute_anelastic_source_term_,compute_anelastic_source_term!,30,1.0,2.0328667333333335
+anelastic_2g,0,gpu__fill_bottom_and_top_halo_,update_state! › fill_halo_regions!,30,5.0,0.06172746666666666
+anelastic_2g,1,gpu__fill_bottom_and_top_halo_,update_state! › fill_halo_regions!,30,5.0,0.0497393
+anelastic_2g,0,gpu__pack_buffer_y_to_x_,solve_for_anelastic_pressure! › solve!,30,1.0,1.6090554
+anelastic_2g,1,gpu__pack_buffer_y_to_x_,solve_for_anelastic_pressure! › solve!,30,1.0,1.6084390999999998
+anelastic_2g,0,gpu__ssp_rk3_substep_,ssp_rk3_substep!,30,5.0,8.3963161
+anelastic_2g,1,gpu__ssp_rk3_substep_,ssp_rk3_substep!,30,5.0,8.4022297
+anelastic_2g,0,gpu_permutedims_kernel_,solve_for_anelastic_pressure! › solve!,30,4.0,24.461036866666667
+anelastic_2g,1,gpu_permutedims_kernel_,solve_for_anelastic_pressure! › solve!,30,4.0,24.4551023
+anelastic_2g,0,gpu_broadcast_kernel_cartesian,compute_auxiliary_thermodynamic_variables! › fill_halo_regions!,30,6.0,0.19654429999999998
+anelastic_2g,1,gpu_broadcast_kernel_cartesian,compute_auxiliary_thermodynamic_variables! › fill_halo_regions!,30,6.0,0.1966143333333333
+anelastic_2g,0,gpu__compute_auxiliary_thermodynamic_variables_,compute_auxiliary_thermodynamic_variables!,30,1.0,2.8955026333333334
+anelastic_2g,1,gpu__compute_auxiliary_thermodynamic_variables_,compute_auxiliary_thermodynamic_variables!,30,1.0,2.900785233333333
+anelastic_2g,0,gpu__copy_from_buffer_,compute_auxiliary_thermodynamic_variables! › fill_halo_regions!,30,6.0,0.3403361
+anelastic_2g,1,gpu__copy_from_buffer_,compute_auxiliary_thermodynamic_variables! › fill_halo_regions!,30,6.0,0.33854806666666665
+anelastic_2g,0,gpu__fill_bottom_and_top_halo_,compute_pressure_correction! › fill_halo_regions!,30,4.0,0.0270461
+anelastic_2g,1,gpu__fill_bottom_and_top_halo_,compute_pressure_correction! › fill_halo_regions!,30,4.0,0.0272227
+anelastic_2g,0,ncclDevKernel_SendRecv,compute_auxiliary_thermodynamic_variables! › fill_halo_regions!,30,3.0,0.7522813333333332
+anelastic_2g,1,ncclDevKernel_SendRecv,compute_auxiliary_thermodynamic_variables! › fill_halo_regions!,30,3.0,0.7719290999999999
+anelastic_2g,0,gpu__broadcast_kernel_,solve_for_anelastic_pressure! › solve!,30,1.0,0.8946586
+anelastic_2g,1,gpu__broadcast_kernel_,solve_for_anelastic_pressure! › solve!,30,1.0,0.8950842666666666
+anelastic_2g,0,gpu_compute_x_momentum_tendency_,compute_momentum_tendencies!,30,1.0,10.869696566666667
+anelastic_2g,1,gpu_compute_x_momentum_tendency_,compute_momentum_tendencies!,30,1.0,10.870265333333332
+anelastic_2g,0,gpu_broadcast_kernel_cartesian,store_initial_state!,30,1.6666666666666667,3.1574626999999995
+anelastic_2g,1,gpu_broadcast_kernel_cartesian,store_initial_state!,30,1.6666666666666667,3.155851466666667
+anelastic_2g,0,gpu_broadcast_kernel_cartesian,update_state! › fill_halo_regions!,30,10.0,0.43695606666666664
+anelastic_2g,1,gpu_broadcast_kernel_cartesian,update_state! › fill_halo_regions!,30,10.0,0.37708193333333334
+anelastic_2g,0,gpu__fill_bottom_and_top_halo_,compute_velocities! › fill_halo_regions!,30,6.0,0.05703026666666666
+anelastic_2g,1,gpu__fill_bottom_and_top_halo_,compute_velocities! › fill_halo_regions!,30,6.0,0.04559326666666666
+anelastic_2g,0,gpu__pressure_correct_momentum_,make_pressure_correction!,30,1.0,3.7950753333333336
+anelastic_2g,1,gpu__pressure_correct_momentum_,make_pressure_correction!,30,1.0,3.788232033333333
+anelastic_2g,0,gpu__fill_periodic_south_and_north_halo_,compute_auxiliary_thermodynamic_variables! › fill_halo_regions!,30,3.0,0.07599086666666666
+anelastic_2g,1,gpu__fill_periodic_south_and_north_halo_,compute_auxiliary_thermodynamic_variables! › fill_halo_regions!,30,3.0,0.07598633333333332
+anelastic_2g,0,ncclDevKernel_SendRecv,update_state! › fill_halo_regions!,30,5.0,1.4678545333333333
+anelastic_2g,1,ncclDevKernel_SendRecv,update_state! › fill_halo_regions!,30,5.0,1.5425642333333334
+anelastic_2g,0,vector_fft,solve_for_anelastic_pressure! › solve!,30,4.0,6.3116233333333325
+anelastic_2g,1,vector_fft,solve_for_anelastic_pressure! › solve!,30,4.0,6.312972133333333
+anelastic_2g,0,gpu_compute_z_momentum_tendency_,compute_momentum_tendencies!,30,1.0,11.824111533333333
+anelastic_2g,1,gpu_compute_z_momentum_tendency_,compute_momentum_tendencies!,30,1.0,11.8343302
+anelastic_2g,0,gpu__unpack_buffer_y_from_x_,solve_for_anelastic_pressure! › solve!,30,1.0,1.6733984333333332
+anelastic_2g,1,gpu__unpack_buffer_y_from_x_,solve_for_anelastic_pressure! › solve!,30,1.0,1.6747071666666666
+anelastic_2g,0,gpu_broadcast_kernel_cartesian,compute_pressure_correction! › fill_halo_regions!,30,8.0,0.2631378333333333
+anelastic_2g,1,gpu_broadcast_kernel_cartesian,compute_pressure_correction! › fill_halo_regions!,30,8.0,0.2638925
+anelastic_2g,0,gpu__fill_periodic_south_and_north_halo_,update_state! › fill_halo_regions!,30,5.0,0.15965279999999998
+anelastic_2g,1,gpu__fill_periodic_south_and_north_halo_,update_state! › fill_halo_regions!,30,5.0,0.1355303
+anelastic_2g,0,gpu__copy_from_buffer_,compute_pressure_correction! › fill_halo_regions!,30,8.0,0.4526403666666666
+anelastic_2g,1,gpu__copy_from_buffer_,compute_pressure_correction! › fill_halo_regions!,30,8.0,0.4520926333333333
+anelastic_2g,0,gpu_compute_scalar_tendency_,compute_tendencies!,30,1.0,10.900366166666666
+anelastic_2g,1,gpu_compute_scalar_tendency_,compute_tendencies!,30,1.0,10.905868233333333
+anelastic_2g,0,ncclDevKernel_SendRecv,compute_pressure_correction! › fill_halo_regions!,30,4.0,1.4347701999999998
+anelastic_2g,1,ncclDevKernel_SendRecv,compute_pressure_correction! › fill_halo_regions!,30,4.0,1.0550335333333334
+anelastic_2g,0,gpu_broadcast_kernel_cartesian,compute_velocities! › fill_halo_regions!,30,12.0,0.41229083333333333
+anelastic_2g,1,gpu_broadcast_kernel_cartesian,compute_velocities! › fill_halo_regions!,30,12.0,0.41874439999999996
+anelastic_2g,0,gpu__compute_velocities_,compute_velocities!,30,1.0,2.6991309666666665
+anelastic_2g,1,gpu__compute_velocities_,compute_velocities!,30,1.0,2.6983509
+anelastic_2g,0,gpu_compute_y_momentum_tendency_,compute_momentum_tendencies!,30,1.0,10.951005833333333
+anelastic_2g,1,gpu_compute_y_momentum_tendency_,compute_momentum_tendencies!,30,1.0,10.956267599999999
+anelastic_2g,0,gpu__copy_from_buffer_,compute_velocities! › fill_halo_regions!,30,12.0,0.6797345666666667
+anelastic_2g,1,gpu__copy_from_buffer_,compute_velocities! › fill_halo_regions!,30,12.0,0.6775164333333332
+anelastic_2g,0,ncclDevKernel_SendRecv,compute_velocities! › fill_halo_regions!,30,6.0,1.4824519333333332
+anelastic_2g,1,ncclDevKernel_SendRecv,compute_velocities! › fill_halo_regions!,30,6.0,1.5734645666666665

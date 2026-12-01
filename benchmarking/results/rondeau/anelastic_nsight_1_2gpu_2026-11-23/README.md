@@ -20,6 +20,11 @@ ten captured steps and divides by ten.
 efficiency = 100 × T₁/T₂ with the slower rank): [kernel_scaling_1_vs_2gpu.md](kernel_scaling_1_vs_2gpu.md)
 (CSV: kernel_scaling_1_vs_2gpu.csv).
 
+**2-GPU anelastic kernels ranked by time per RK3 stage** (one row per kernel and call site,
+greatest first; rows sum to the stage's kernel time): [kernels_per_stage.md](kernels_per_stage.md)
+(CSV: kernels_per_stage.csv). Written by `benchmarking/distributed/kernel_stage_table.py` from the
+existing SQLite exports on 2026-12-01; no new capture.
+
 ## Launches
 
 | Case | State | Maximum absolute w | GPUs | Other users' processes on these GPUs |
