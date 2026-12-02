@@ -1,0 +1,17 @@
+┌ Info: Device
+│   gpu_name = "NVIDIA A100-SXM4-40GB"
+└   CUDA_VISIBLE_DEVICES = "0"
+┌ Info: Arrays
+│   FT = Float32
+│   typeof(A) = CuArray{ComplexF32, 3, CUDACore.DeviceMemory}
+│   size(A) = (512, 512, 512)
+│   typeof(B) = CuArray{ComplexF32, 3, CUDACore.DeviceMemory}
+└   size(B) = (512, 512, 512)
+┌ Info: Arrays
+│   FT = Float64
+│   typeof(A) = CuArray{ComplexF64, 3, CUDACore.DeviceMemory}
+│   size(A) = (512, 512, 512)
+│   typeof(B) = CuArray{ComplexF64, 3, CUDACore.DeviceMemory}
+└   size(B) = (512, 512, 512)
+Complex{Float32} mean 6.5853 ms  median 6.1430  min 6.1399  max 7.9227  std 0.7606  (326.1 GB/s effective)
+Complex{Float64} mean 7.5332 ms  median 7.3677  min 7.3431  max 8.9754  std 0.4822  (570.1 GB/s effective)
