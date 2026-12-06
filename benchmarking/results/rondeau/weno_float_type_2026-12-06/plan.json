@@ -1,0 +1,64 @@
+{
+  "commits": {
+    "before": "2225cea821488020d916d77a3008a159e75a0428",
+    "after": "5eb296fcc5bc30c32b600298158e7c7da3f61d19"
+  },
+  "dynamics": [
+    "anelastic",
+    "compressible_explicit",
+    "compressible_splitexplicit"
+  ],
+  "layouts": [
+    {
+      "gpus": 1,
+      "size": "512x512x512",
+      "partition": "1x1",
+      "time_step": "0.01",
+      "devices": "1"
+    },
+    {
+      "gpus": 2,
+      "size": "1024x512x512",
+      "partition": "2x1",
+      "time_step": "0.005",
+      "devices": "1,2"
+    }
+  ],
+  "repetitions": 2,
+  "common_arguments": [
+    "--float_type=Float32",
+    "--simplified=false",
+    "--random_perturbation=false",
+    "--comm=NCCL",
+    "--warmup_steps=10",
+    "--time_steps=100"
+  ],
+  "julia": "/u/ajtse/.local/opt/julia-1.12.7/bin/julia",
+  "environment": "/u/ajtse/Breeze.jl/.runtime/weno_float_type_2026-12-06/environment",
+  "order": [
+    "before_anelastic_1g_r1",
+    "after_anelastic_1g_r1",
+    "before_compressible_explicit_1g_r1",
+    "after_compressible_explicit_1g_r1",
+    "before_compressible_splitexplicit_1g_r1",
+    "after_compressible_splitexplicit_1g_r1",
+    "before_anelastic_2g_r1",
+    "after_anelastic_2g_r1",
+    "before_compressible_explicit_2g_r1",
+    "after_compressible_explicit_2g_r1",
+    "before_compressible_splitexplicit_2g_r1",
+    "after_compressible_splitexplicit_2g_r1",
+    "after_anelastic_1g_r2",
+    "before_anelastic_1g_r2",
+    "after_compressible_explicit_1g_r2",
+    "before_compressible_explicit_1g_r2",
+    "after_compressible_splitexplicit_1g_r2",
+    "before_compressible_splitexplicit_1g_r2",
+    "after_anelastic_2g_r2",
+    "before_anelastic_2g_r2",
+    "after_compressible_explicit_2g_r2",
+    "before_compressible_explicit_2g_r2",
+    "after_compressible_splitexplicit_2g_r2",
+    "before_compressible_splitexplicit_2g_r2"
+  ]
+}

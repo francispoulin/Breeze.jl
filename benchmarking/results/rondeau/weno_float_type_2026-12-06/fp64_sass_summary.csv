@@ -1,0 +1,7 @@
+version,dynamics,kernels,kernels_with_fp64,fp64_instructions,dfma,dmul,dadd,f64_conversions,other_fp64
+before,anelastic,63,11,2567,1141,810,230,221,165
+before,compressible_explicit,42,5,2535,1125,782,233,230,165
+before,compressible_splitexplicit,60,5,2528,1125,782,230,226,165
+after,anelastic,63,6,44,16,28,0,0,0
+after,compressible_explicit,42,0,0,0,0,0,0,0
+after,compressible_splitexplicit,60,0,0,0,0,0,0,0

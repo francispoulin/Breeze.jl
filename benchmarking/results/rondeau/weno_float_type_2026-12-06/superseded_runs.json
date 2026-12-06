@@ -1,0 +1,119 @@
+[
+  {
+    "name": "before_anelastic_1g_r2",
+    "version": "before",
+    "commit": "2225cea",
+    "dynamics": "anelastic",
+    "gpus": 1,
+    "size": "512x512x512",
+    "partition": "1x1",
+    "time_step": 0.01,
+    "repetition": 2,
+    "devices": "0",
+    "started": "2026-12-06T17:56:35Z",
+    "wall_seconds": 234.6,
+    "returncode": 0,
+    "seconds_per_step": 0.29679,
+    "max_abs_w": 0.0003552683,
+    "peak_memory_mib_per_rank": [
+      16072
+    ],
+    "placements": [
+      {
+        "rank": 0,
+        "gpu_uuid": "3cc138cf-9b95-c6e6-9b51-330b5d985885",
+        "communicator": "none"
+      }
+    ],
+    "foreign_processes": [
+      "4157173 (?)"
+    ],
+    "problems": [
+      "other users' processes on these GPUs: 4157173 (?)"
+    ],
+    "state": "FAILED",
+    "superseded": "2026-12-06T18:19:04Z",
+    "reason": "False positive of the foreign-process check: the flagged PID 4157173 is this run's own julia rank (158 memory samples as ajtse); ps found no owner after it exited. run_campaign.py now ignores exited processes. Rerun for a clean record.",
+    "logs": "logs/superseded/before_anelastic_1g_r2"
+  },
+  {
+    "name": "before_compressible_splitexplicit_1g_r2",
+    "version": "before",
+    "commit": "2225cea",
+    "dynamics": "compressible_splitexplicit",
+    "gpus": 1,
+    "size": "512x512x512",
+    "partition": "1x1",
+    "time_step": 0.01,
+    "repetition": 2,
+    "devices": "0",
+    "started": "2026-12-06T18:12:39Z",
+    "wall_seconds": 312.0,
+    "returncode": 0,
+    "seconds_per_step": 1.0547,
+    "max_abs_w": 0.00558529,
+    "peak_memory_mib_per_rank": [
+      26006
+    ],
+    "placements": [
+      {
+        "rank": 0,
+        "gpu_uuid": "3cc138cf-9b95-c6e6-9b51-330b5d985885",
+        "communicator": "none"
+      }
+    ],
+    "foreign_processes": [
+      "4166813 (rmc2corm)"
+    ],
+    "problems": [
+      "other users' processes on these GPUs: 4166813 (rmc2corm)"
+    ],
+    "state": "FAILED",
+    "superseded": "2026-12-06T18:19:04Z",
+    "reason": "Another user's julia job (PID 4166813, rmc2corm, Simulation.jl) started on GPU 0 during the launch. Rerun on a free GPU.",
+    "logs": "logs/superseded/before_compressible_splitexplicit_1g_r2"
+  },
+  {
+    "name": "before_anelastic_2g_r2",
+    "version": "before",
+    "commit": "2225cea",
+    "dynamics": "anelastic",
+    "gpus": 2,
+    "size": "1024x512x512",
+    "partition": "2x1",
+    "time_step": 0.005,
+    "repetition": 2,
+    "devices": "0,1",
+    "started": "2026-12-06T18:34:09Z",
+    "wall_seconds": 354.0,
+    "returncode": 0,
+    "seconds_per_step": 0.47492,
+    "max_abs_w": 0.000178411,
+    "peak_memory_mib_per_rank": [
+      21300,
+      21300
+    ],
+    "placements": [
+      {
+        "rank": 0,
+        "gpu_uuid": "3cc138cf-9b95-c6e6-9b51-330b5d985885",
+        "communicator": "NCCLCommunicator"
+      },
+      {
+        "rank": 1,
+        "gpu_uuid": "27b6f362-d593-fda1-e6fa-43275dcca7da",
+        "communicator": "NCCLCommunicator"
+      }
+    ],
+    "foreign_processes": [
+      "4179293 (rmc2corm)"
+    ],
+    "problems": [
+      "other users' processes on these GPUs: 4179293 (rmc2corm)"
+    ],
+    "state": "FAILED",
+    "superseded": "2026-12-06T18:41:11Z",
+    "logs": "logs/superseded/before_anelastic_2g_r2",
+    "reason": "Another user's julia job (PID 4179293, rmc2corm, Simulation.jl) started on GPU 0 during the launch. Rerun on GPUs 1,2."
+  }
+]

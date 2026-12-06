@@ -1,0 +1,2 @@
+machine,dynamics,float,Nx,Ny,Nz,Rx,Ry,gpus,steps,seconds_per_step,points_per_second,max_abs_w,communication,fields_finite
+rondeau,compressible_splitexplicit,Float32,512,512,512,1,1,1,100,1.054689e+00,1.272581e+08,5.585290e-03,SERIAL,true

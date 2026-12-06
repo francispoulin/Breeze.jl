@@ -1,0 +1,794 @@
+[
+  {
+    "name": "before_anelastic_1g_r1",
+    "version": "before",
+    "commit": "2225cea",
+    "dynamics": "anelastic",
+    "gpus": 1,
+    "size": "512x512x512",
+    "partition": "1x1",
+    "time_step": 0.01,
+    "repetition": 1,
+    "devices": "0",
+    "started": "2026-12-06T16:53:48Z",
+    "wall_seconds": 249.0,
+    "returncode": 0,
+    "seconds_per_step": 0.29704,
+    "max_abs_w": 0.0003552683,
+    "peak_memory_mib_per_rank": [
+      16072
+    ],
+    "placements": [
+      {
+        "rank": 0,
+        "gpu_uuid": "3cc138cf-9b95-c6e6-9b51-330b5d985885",
+        "communicator": "none"
+      }
+    ],
+    "foreign_processes": [],
+    "problems": [],
+    "state": "COMPLETE"
+  },
+  {
+    "name": "after_anelastic_1g_r1",
+    "version": "after",
+    "commit": "5eb296f",
+    "dynamics": "anelastic",
+    "gpus": 1,
+    "size": "512x512x512",
+    "partition": "1x1",
+    "time_step": 0.01,
+    "repetition": 1,
+    "devices": "0",
+    "started": "2026-12-06T16:57:58Z",
+    "wall_seconds": 226.5,
+    "returncode": 0,
+    "seconds_per_step": 0.21251,
+    "max_abs_w": 0.0003552619,
+    "peak_memory_mib_per_rank": [
+      16072
+    ],
+    "placements": [
+      {
+        "rank": 0,
+        "gpu_uuid": "3cc138cf-9b95-c6e6-9b51-330b5d985885",
+        "communicator": "none"
+      }
+    ],
+    "foreign_processes": [],
+    "problems": [],
+    "state": "COMPLETE"
+  },
+  {
+    "name": "before_compressible_explicit_1g_r1",
+    "version": "before",
+    "commit": "2225cea",
+    "dynamics": "compressible_explicit",
+    "gpus": 1,
+    "size": "512x512x512",
+    "partition": "1x1",
+    "time_step": 0.01,
+    "repetition": 1,
+    "devices": "0",
+    "started": "2026-12-06T17:01:44Z",
+    "wall_seconds": 207.0,
+    "returncode": 0,
+    "seconds_per_step": 0.2721,
+    "max_abs_w": 0.004385612,
+    "peak_memory_mib_per_rank": [
+      16790
+    ],
+    "placements": [
+      {
+        "rank": 0,
+        "gpu_uuid": "3cc138cf-9b95-c6e6-9b51-330b5d985885",
+        "communicator": "none"
+      }
+    ],
+    "foreign_processes": [],
+    "problems": [],
+    "state": "COMPLETE"
+  },
+  {
+    "name": "after_compressible_explicit_1g_r1",
+    "version": "after",
+    "commit": "5eb296f",
+    "dynamics": "compressible_explicit",
+    "gpus": 1,
+    "size": "512x512x512",
+    "partition": "1x1",
+    "time_step": 0.01,
+    "repetition": 1,
+    "devices": "0",
+    "started": "2026-12-06T17:05:11Z",
+    "wall_seconds": 185.1,
+    "returncode": 0,
+    "seconds_per_step": 0.18889,
+    "max_abs_w": 0.004391642,
+    "peak_memory_mib_per_rank": [
+      16790
+    ],
+    "placements": [
+      {
+        "rank": 0,
+        "gpu_uuid": "3cc138cf-9b95-c6e6-9b51-330b5d985885",
+        "communicator": "none"
+      }
+    ],
+    "foreign_processes": [],
+    "problems": [],
+    "state": "COMPLETE"
+  },
+  {
+    "name": "before_compressible_splitexplicit_1g_r1",
+    "version": "before",
+    "commit": "2225cea",
+    "dynamics": "compressible_splitexplicit",
+    "gpus": 1,
+    "size": "512x512x512",
+    "partition": "1x1",
+    "time_step": 0.01,
+    "repetition": 1,
+    "devices": "0",
+    "started": "2026-12-06T17:08:17Z",
+    "wall_seconds": 315.2,
+    "returncode": 0,
+    "seconds_per_step": 1.0547,
+    "max_abs_w": 0.00558529,
+    "peak_memory_mib_per_rank": [
+      26006
+    ],
+    "placements": [
+      {
+        "rank": 0,
+        "gpu_uuid": "3cc138cf-9b95-c6e6-9b51-330b5d985885",
+        "communicator": "none"
+      }
+    ],
+    "foreign_processes": [],
+    "problems": [],
+    "state": "COMPLETE"
+  },
+  {
+    "name": "after_compressible_splitexplicit_1g_r1",
+    "version": "after",
+    "commit": "5eb296f",
+    "dynamics": "compressible_splitexplicit",
+    "gpus": 1,
+    "size": "512x512x512",
+    "partition": "1x1",
+    "time_step": 0.01,
+    "repetition": 1,
+    "devices": "0",
+    "started": "2026-12-06T17:13:32Z",
+    "wall_seconds": 295.3,
+    "returncode": 0,
+    "seconds_per_step": 0.97015,
+    "max_abs_w": 0.005452632,
+    "peak_memory_mib_per_rank": [
+      26006
+    ],
+    "placements": [
+      {
+        "rank": 0,
+        "gpu_uuid": "3cc138cf-9b95-c6e6-9b51-330b5d985885",
+        "communicator": "none"
+      }
+    ],
+    "foreign_processes": [],
+    "problems": [],
+    "state": "COMPLETE"
+  },
+  {
+    "name": "before_anelastic_2g_r1",
+    "version": "before",
+    "commit": "2225cea",
+    "dynamics": "anelastic",
+    "gpus": 2,
+    "size": "1024x512x512",
+    "partition": "2x1",
+    "time_step": 0.005,
+    "repetition": 1,
+    "devices": "0,1",
+    "started": "2026-12-06T17:18:28Z",
+    "wall_seconds": 361.9,
+    "returncode": 0,
+    "seconds_per_step": 0.48122,
+    "max_abs_w": 0.000178411,
+    "peak_memory_mib_per_rank": [
+      21300,
+      21300
+    ],
+    "placements": [
+      {
+        "rank": 0,
+        "gpu_uuid": "3cc138cf-9b95-c6e6-9b51-330b5d985885",
+        "communicator": "NCCLCommunicator"
+      },
+      {
+        "rank": 1,
+        "gpu_uuid": "27b6f362-d593-fda1-e6fa-43275dcca7da",
+        "communicator": "NCCLCommunicator"
+      }
+    ],
+    "foreign_processes": [],
+    "problems": [],
+    "state": "COMPLETE"
+  },
+  {
+    "name": "after_anelastic_2g_r1",
+    "version": "after",
+    "commit": "5eb296f",
+    "dynamics": "anelastic",
+    "gpus": 2,
+    "size": "1024x512x512",
+    "partition": "2x1",
+    "time_step": 0.005,
+    "repetition": 1,
+    "devices": "0,1",
+    "started": "2026-12-06T17:24:30Z",
+    "wall_seconds": 323.7,
+    "returncode": 0,
+    "seconds_per_step": 0.39005,
+    "max_abs_w": 0.000178117,
+    "peak_memory_mib_per_rank": [
+      21300,
+      21300
+    ],
+    "placements": [
+      {
+        "rank": 0,
+        "gpu_uuid": "3cc138cf-9b95-c6e6-9b51-330b5d985885",
+        "communicator": "NCCLCommunicator"
+      },
+      {
+        "rank": 1,
+        "gpu_uuid": "27b6f362-d593-fda1-e6fa-43275dcca7da",
+        "communicator": "NCCLCommunicator"
+      }
+    ],
+    "foreign_processes": [],
+    "problems": [],
+    "state": "COMPLETE"
+  },
+  {
+    "name": "before_compressible_explicit_2g_r1",
+    "version": "before",
+    "commit": "2225cea",
+    "dynamics": "compressible_explicit",
+    "gpus": 2,
+    "size": "1024x512x512",
+    "partition": "2x1",
+    "time_step": 0.005,
+    "repetition": 1,
+    "devices": "0,1",
+    "started": "2026-12-06T17:29:54Z",
+    "wall_seconds": 284.4,
+    "returncode": 0,
+    "seconds_per_step": 0.28352,
+    "max_abs_w": 0.004516268,
+    "peak_memory_mib_per_rank": [
+      17820,
+      17820
+    ],
+    "placements": [
+      {
+        "rank": 1,
+        "gpu_uuid": "27b6f362-d593-fda1-e6fa-43275dcca7da",
+        "communicator": "NCCLCommunicator"
+      },
+      {
+        "rank": 0,
+        "gpu_uuid": "3cc138cf-9b95-c6e6-9b51-330b5d985885",
+        "communicator": "NCCLCommunicator"
+      }
+    ],
+    "foreign_processes": [],
+    "problems": [],
+    "state": "COMPLETE"
+  },
+  {
+    "name": "after_compressible_explicit_2g_r1",
+    "version": "after",
+    "commit": "5eb296f",
+    "dynamics": "compressible_explicit",
+    "gpus": 2,
+    "size": "1024x512x512",
+    "partition": "2x1",
+    "time_step": 0.005,
+    "repetition": 1,
+    "devices": "0,1",
+    "started": "2026-12-06T17:34:38Z",
+    "wall_seconds": 256.4,
+    "returncode": 0,
+    "seconds_per_step": 0.19988,
+    "max_abs_w": 0.00458642,
+    "peak_memory_mib_per_rank": [
+      17820,
+      17820
+    ],
+    "placements": [
+      {
+        "rank": 1,
+        "gpu_uuid": "27b6f362-d593-fda1-e6fa-43275dcca7da",
+        "communicator": "NCCLCommunicator"
+      },
+      {
+        "rank": 0,
+        "gpu_uuid": "3cc138cf-9b95-c6e6-9b51-330b5d985885",
+        "communicator": "NCCLCommunicator"
+      }
+    ],
+    "foreign_processes": [],
+    "problems": [],
+    "state": "COMPLETE"
+  },
+  {
+    "name": "before_compressible_splitexplicit_2g_r1",
+    "version": "before",
+    "commit": "2225cea",
+    "dynamics": "compressible_splitexplicit",
+    "gpus": 2,
+    "size": "1024x512x512",
+    "partition": "2x1",
+    "time_step": 0.005,
+    "repetition": 1,
+    "devices": "0,1",
+    "started": "2026-12-06T17:38:55Z",
+    "wall_seconds": 424.3,
+    "returncode": 0,
+    "seconds_per_step": 1.1166,
+    "max_abs_w": 0.00527958,
+    "peak_memory_mib_per_rank": [
+      27422,
+      27422
+    ],
+    "placements": [
+      {
+        "rank": 1,
+        "gpu_uuid": "27b6f362-d593-fda1-e6fa-43275dcca7da",
+        "communicator": "NCCLCommunicator"
+      },
+      {
+        "rank": 0,
+        "gpu_uuid": "3cc138cf-9b95-c6e6-9b51-330b5d985885",
+        "communicator": "NCCLCommunicator"
+      }
+    ],
+    "foreign_processes": [],
+    "problems": [],
+    "state": "COMPLETE"
+  },
+  {
+    "name": "after_compressible_splitexplicit_2g_r1",
+    "version": "after",
+    "commit": "5eb296f",
+    "dynamics": "compressible_splitexplicit",
+    "gpus": 2,
+    "size": "1024x512x512",
+    "partition": "2x1",
+    "time_step": 0.005,
+    "repetition": 1,
+    "devices": "0,1",
+    "started": "2026-12-06T17:45:59Z",
+    "wall_seconds": 411.1,
+    "returncode": 0,
+    "seconds_per_step": 1.0336,
+    "max_abs_w": 0.005316442,
+    "peak_memory_mib_per_rank": [
+      27422,
+      27422
+    ],
+    "placements": [
+      {
+        "rank": 0,
+        "gpu_uuid": "3cc138cf-9b95-c6e6-9b51-330b5d985885",
+        "communicator": "NCCLCommunicator"
+      },
+      {
+        "rank": 1,
+        "gpu_uuid": "27b6f362-d593-fda1-e6fa-43275dcca7da",
+        "communicator": "NCCLCommunicator"
+      }
+    ],
+    "foreign_processes": [],
+    "problems": [],
+    "state": "COMPLETE"
+  },
+  {
+    "name": "after_anelastic_1g_r2",
+    "version": "after",
+    "commit": "5eb296f",
+    "dynamics": "anelastic",
+    "gpus": 1,
+    "size": "512x512x512",
+    "partition": "1x1",
+    "time_step": 0.01,
+    "repetition": 2,
+    "devices": "0",
+    "started": "2026-12-06T17:52:51Z",
+    "wall_seconds": 224.3,
+    "returncode": 0,
+    "seconds_per_step": 0.21235,
+    "max_abs_w": 0.0003552619,
+    "peak_memory_mib_per_rank": [
+      16072
+    ],
+    "placements": [
+      {
+        "rank": 0,
+        "gpu_uuid": "3cc138cf-9b95-c6e6-9b51-330b5d985885",
+        "communicator": "none"
+      }
+    ],
+    "foreign_processes": [],
+    "problems": [],
+    "state": "COMPLETE"
+  },
+  {
+    "name": "after_compressible_explicit_1g_r2",
+    "version": "after",
+    "commit": "5eb296f",
+    "dynamics": "compressible_explicit",
+    "gpus": 1,
+    "size": "512x512x512",
+    "partition": "1x1",
+    "time_step": 0.01,
+    "repetition": 2,
+    "devices": "0",
+    "started": "2026-12-06T18:00:30Z",
+    "wall_seconds": 201.8,
+    "returncode": 0,
+    "seconds_per_step": 0.18871,
+    "max_abs_w": 0.004391642,
+    "peak_memory_mib_per_rank": [
+      16790
+    ],
+    "placements": [
+      {
+        "rank": 0,
+        "gpu_uuid": "3cc138cf-9b95-c6e6-9b51-330b5d985885",
+        "communicator": "none"
+      }
+    ],
+    "foreign_processes": [],
+    "problems": [],
+    "state": "COMPLETE"
+  },
+  {
+    "name": "before_compressible_explicit_1g_r2",
+    "version": "before",
+    "commit": "2225cea",
+    "dynamics": "compressible_explicit",
+    "gpus": 1,
+    "size": "512x512x512",
+    "partition": "1x1",
+    "time_step": 0.01,
+    "repetition": 2,
+    "devices": "0",
+    "started": "2026-12-06T18:03:52Z",
+    "wall_seconds": 230.0,
+    "returncode": 0,
+    "seconds_per_step": 0.27223,
+    "max_abs_w": 0.004385612,
+    "peak_memory_mib_per_rank": [
+      16790
+    ],
+    "placements": [
+      {
+        "rank": 0,
+        "gpu_uuid": "3cc138cf-9b95-c6e6-9b51-330b5d985885",
+        "communicator": "none"
+      }
+    ],
+    "foreign_processes": [],
+    "problems": [],
+    "state": "COMPLETE"
+  },
+  {
+    "name": "after_compressible_splitexplicit_1g_r2",
+    "version": "after",
+    "commit": "5eb296f",
+    "dynamics": "compressible_splitexplicit",
+    "gpus": 1,
+    "size": "512x512x512",
+    "partition": "1x1",
+    "time_step": 0.01,
+    "repetition": 2,
+    "devices": "0",
+    "started": "2026-12-06T18:07:42Z",
+    "wall_seconds": 296.6,
+    "returncode": 0,
+    "seconds_per_step": 0.96944,
+    "max_abs_w": 0.005452632,
+    "peak_memory_mib_per_rank": [
+      26006
+    ],
+    "placements": [
+      {
+        "rank": 0,
+        "gpu_uuid": "3cc138cf-9b95-c6e6-9b51-330b5d985885",
+        "communicator": "none"
+      }
+    ],
+    "foreign_processes": [],
+    "problems": [],
+    "state": "COMPLETE"
+  },
+  {
+    "name": "before_anelastic_1g_r2",
+    "version": "before",
+    "commit": "2225cea",
+    "dynamics": "anelastic",
+    "gpus": 1,
+    "size": "512x512x512",
+    "partition": "1x1",
+    "time_step": 0.01,
+    "repetition": 2,
+    "devices": "1",
+    "started": "2026-12-06T18:19:14Z",
+    "wall_seconds": 237.0,
+    "returncode": 0,
+    "seconds_per_step": 0.29585,
+    "max_abs_w": 0.0003552683,
+    "peak_memory_mib_per_rank": [
+      16072
+    ],
+    "placements": [
+      {
+        "rank": 0,
+        "gpu_uuid": "27b6f362-d593-fda1-e6fa-43275dcca7da",
+        "communicator": "none"
+      }
+    ],
+    "foreign_processes": [],
+    "problems": [],
+    "state": "COMPLETE"
+  },
+  {
+    "name": "before_compressible_splitexplicit_1g_r2",
+    "version": "before",
+    "commit": "2225cea",
+    "dynamics": "compressible_splitexplicit",
+    "gpus": 1,
+    "size": "512x512x512",
+    "partition": "1x1",
+    "time_step": 0.01,
+    "repetition": 2,
+    "devices": "0",
+    "started": "2026-12-06T18:23:11Z",
+    "wall_seconds": 318.8,
+    "returncode": 0,
+    "seconds_per_step": 1.0543,
+    "max_abs_w": 0.00558529,
+    "peak_memory_mib_per_rank": [
+      26006
+    ],
+    "placements": [
+      {
+        "rank": 0,
+        "gpu_uuid": "3cc138cf-9b95-c6e6-9b51-330b5d985885",
+        "communicator": "none"
+      }
+    ],
+    "foreign_processes": [],
+    "problems": [],
+    "state": "COMPLETE"
+  },
+  {
+    "name": "after_anelastic_2g_r2",
+    "version": "after",
+    "commit": "5eb296f",
+    "dynamics": "anelastic",
+    "gpus": 2,
+    "size": "1024x512x512",
+    "partition": "2x1",
+    "time_step": 0.005,
+    "repetition": 2,
+    "devices": "0,1",
+    "started": "2026-12-06T18:28:30Z",
+    "wall_seconds": 339.1,
+    "returncode": 0,
+    "seconds_per_step": 0.39398,
+    "max_abs_w": 0.000178117,
+    "peak_memory_mib_per_rank": [
+      21300,
+      21300
+    ],
+    "placements": [
+      {
+        "rank": 1,
+        "gpu_uuid": "27b6f362-d593-fda1-e6fa-43275dcca7da",
+        "communicator": "NCCLCommunicator"
+      },
+      {
+        "rank": 0,
+        "gpu_uuid": "3cc138cf-9b95-c6e6-9b51-330b5d985885",
+        "communicator": "NCCLCommunicator"
+      }
+    ],
+    "foreign_processes": [],
+    "problems": [],
+    "state": "COMPLETE"
+  },
+  {
+    "name": "before_anelastic_2g_r2",
+    "version": "before",
+    "commit": "2225cea",
+    "dynamics": "anelastic",
+    "gpus": 2,
+    "size": "1024x512x512",
+    "partition": "2x1",
+    "time_step": 0.005,
+    "repetition": 2,
+    "devices": "1,2",
+    "started": "2026-12-06T18:41:18Z",
+    "wall_seconds": 338.6,
+    "returncode": 0,
+    "seconds_per_step": 0.47466,
+    "max_abs_w": 0.000178411,
+    "peak_memory_mib_per_rank": [
+      21300,
+      21300
+    ],
+    "placements": [
+      {
+        "rank": 0,
+        "gpu_uuid": "27b6f362-d593-fda1-e6fa-43275dcca7da",
+        "communicator": "NCCLCommunicator"
+      },
+      {
+        "rank": 1,
+        "gpu_uuid": "0d23b51f-58fb-31df-e839-8dd85117df68",
+        "communicator": "NCCLCommunicator"
+      }
+    ],
+    "foreign_processes": [],
+    "problems": [],
+    "state": "COMPLETE"
+  },
+  {
+    "name": "after_compressible_explicit_2g_r2",
+    "version": "after",
+    "commit": "5eb296f",
+    "dynamics": "compressible_explicit",
+    "gpus": 2,
+    "size": "1024x512x512",
+    "partition": "2x1",
+    "time_step": 0.005,
+    "repetition": 2,
+    "devices": "1,2",
+    "started": "2026-12-06T18:46:57Z",
+    "wall_seconds": 257.4,
+    "returncode": 0,
+    "seconds_per_step": 0.19994,
+    "max_abs_w": 0.00458642,
+    "peak_memory_mib_per_rank": [
+      17820,
+      17820
+    ],
+    "placements": [
+      {
+        "rank": 0,
+        "gpu_uuid": "27b6f362-d593-fda1-e6fa-43275dcca7da",
+        "communicator": "NCCLCommunicator"
+      },
+      {
+        "rank": 1,
+        "gpu_uuid": "0d23b51f-58fb-31df-e839-8dd85117df68",
+        "communicator": "NCCLCommunicator"
+      }
+    ],
+    "foreign_processes": [],
+    "problems": [],
+    "state": "COMPLETE"
+  },
+  {
+    "name": "before_compressible_explicit_2g_r2",
+    "version": "before",
+    "commit": "2225cea",
+    "dynamics": "compressible_explicit",
+    "gpus": 2,
+    "size": "1024x512x512",
+    "partition": "2x1",
+    "time_step": 0.005,
+    "repetition": 2,
+    "devices": "1,2",
+    "started": "2026-12-06T18:51:15Z",
+    "wall_seconds": 278.2,
+    "returncode": 0,
+    "seconds_per_step": 0.28329,
+    "max_abs_w": 0.004516268,
+    "peak_memory_mib_per_rank": [
+      17820,
+      17820
+    ],
+    "placements": [
+      {
+        "rank": 1,
+        "gpu_uuid": "0d23b51f-58fb-31df-e839-8dd85117df68",
+        "communicator": "NCCLCommunicator"
+      },
+      {
+        "rank": 0,
+        "gpu_uuid": "27b6f362-d593-fda1-e6fa-43275dcca7da",
+        "communicator": "NCCLCommunicator"
+      }
+    ],
+    "foreign_processes": [],
+    "problems": [],
+    "state": "COMPLETE"
+  },
+  {
+    "name": "after_compressible_splitexplicit_2g_r2",
+    "version": "after",
+    "commit": "5eb296f",
+    "dynamics": "compressible_splitexplicit",
+    "gpus": 2,
+    "size": "1024x512x512",
+    "partition": "2x1",
+    "time_step": 0.005,
+    "repetition": 2,
+    "devices": "1,2",
+    "started": "2026-12-06T18:55:53Z",
+    "wall_seconds": 400.4,
+    "returncode": 0,
+    "seconds_per_step": 1.0354,
+    "max_abs_w": 0.005316442,
+    "peak_memory_mib_per_rank": [
+      27422,
+      27422
+    ],
+    "placements": [
+      {
+        "rank": 1,
+        "gpu_uuid": "0d23b51f-58fb-31df-e839-8dd85117df68",
+        "communicator": "NCCLCommunicator"
+      },
+      {
+        "rank": 0,
+        "gpu_uuid": "27b6f362-d593-fda1-e6fa-43275dcca7da",
+        "communicator": "NCCLCommunicator"
+      }
+    ],
+    "foreign_processes": [],
+    "problems": [],
+    "state": "COMPLETE"
+  },
+  {
+    "name": "before_compressible_splitexplicit_2g_r2",
+    "version": "before",
+    "commit": "2225cea",
+    "dynamics": "compressible_splitexplicit",
+    "gpus": 2,
+    "size": "1024x512x512",
+    "partition": "2x1",
+    "time_step": 0.005,
+    "repetition": 2,
+    "devices": "1,2",
+    "started": "2026-12-06T19:02:34Z",
+    "wall_seconds": 419.2,
+    "returncode": 0,
+    "seconds_per_step": 1.1166,
+    "max_abs_w": 0.00527958,
+    "peak_memory_mib_per_rank": [
+      27422,
+      27422
+    ],
+    "placements": [
+      {
+        "rank": 1,
+        "gpu_uuid": "0d23b51f-58fb-31df-e839-8dd85117df68",
+        "communicator": "NCCLCommunicator"
+      },
+      {
+        "rank": 0,
+        "gpu_uuid": "27b6f362-d593-fda1-e6fa-43275dcca7da",
+        "communicator": "NCCLCommunicator"
+      }
+    ],
+    "foreign_processes": [],
+    "problems": [],
+    "state": "COMPLETE"
+  }
+]

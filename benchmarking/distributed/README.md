@@ -29,6 +29,14 @@ SplitRungeKutta3 and a 30-substep `SplitExplicitFreeSurface`. The nonhydrostatic
 `--random_perturbation` do not apply. With `--nvtx=true` the ranges go in an `Oceananigans`
 NVTX domain instead of `Breeze`.
 
+**Breeze CBL results before commit `5eb296f` (2026-12-06) used Float64 WENO.** The case's default
+`WENO(order=5)` was built before `Oceananigans.defaults.FloatType` was set to `Float32`, so the
+Float32 models computed WENO reconstructions in Float64. On a Rondeau A100 at 512³ per GPU the
+fix saves about 84 ms per step in every Breeze dynamics: 28–31% for anelastic and explicit and 8% for
+split-explicit. Memory and the 2-GPU communication overhead are unchanged, so weak-scaling
+efficiencies measured before the fix are higher than they are now. The `oceananigans_*` cases were
+not affected. Details: [`../results/rondeau/weno_float_type_2026-12-06`](../results/rondeau/weno_float_type_2026-12-06/README.md).
+
 `kernel_step_table.py analysis.json` turns the per-rank kernel totals from `analyze_nvtx.py` into
 GPU milliseconds and launches per time step for every kernel (`kernels_per_step.md` and `.csv`).
 
