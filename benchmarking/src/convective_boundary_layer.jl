@@ -20,7 +20,7 @@ using Breeze: CompressibleDynamics
                               float_type = Float32,
                               Nx = 64, Ny = 64, Nz = 64,
                               dynamics = nothing,
-                              advection = WENO(order=5),
+                              advection = WENO(float_type; order=5),
                               closure = nothing,
                               microphysics = nothing,
                               )
@@ -36,7 +36,8 @@ from [Sauer and Munoz-Esparza (2020)](@cite Sauer2020fasteddy), Section 4.2.
 - `Nx, Ny, Nz`: Grid resolution
 - `dynamics`: Dynamics formulation. `nothing` defaults to `AnelasticDynamics`.
   Pass a `CompressibleDynamics` instance for compressible formulations.
-- `advection`: Advection scheme (default: `WENO(order=5)`)
+- `advection`: Advection scheme (default: `WENO(float_type; order=5)`). The model keeps the
+  float type a scheme was built with, so build a custom scheme with `float_type` as well.
 - `closure`: Turbulence closure (default: `nothing`)
 - `microphysics`: Microphysics (default: `nothing`)
 - `topology`: Grid topology tuple (default: `(Periodic, Periodic, Bounded)`).
@@ -62,7 +63,11 @@ function convective_boundary_layer(arch = CPU();
                                    float_type = Float32,
                                    Nx = 64, Ny = 64, Nz = 64,
                                    dynamics = nothing,
-                                   advection = WENO(order=5),
+                                   # Keyword defaults are evaluated before the body sets
+                                   # Oceananigans.defaults.FloatType, so a bare WENO(order=5)
+                                   # would take the previous default (Float64) and compute
+                                   # reconstructions in Float64 on a Float32 model.
+                                   advection = WENO(float_type; order=5),
                                    closure = nothing,
                                    microphysics = nothing,
                                    topology = (Periodic, Periodic, Bounded),
