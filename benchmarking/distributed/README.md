@@ -61,6 +61,13 @@ its full SM clock (50 at 512³ on an A100). Results:
 [`../results/rondeau/tiled_transpose_2026-12-06`](../results/rondeau/tiled_transpose_2026-12-06/README.md)
 (all three, and the tiled transpose in the pressure solver).
 
+`validate_tiled_transpose.jl --case=anelastic|oceananigans_nonhydrostatic --size=NxxNyxNz` checks,
+with that branch, that the tiled transpose leaves pressure solves and time steps bit-for-bit
+unchanged: one model (so one set of cuFFT plans) runs from one saved state with
+`batched_transpose!`, again as a repeat control, and then with `permutedims!` restored by redefining
+one method. Launch it on one GPU or under `mpiexec` with one GPU per rank (NCCL, R×1 partition).
+`pressure_solve.jl` defines the pressure solve it compares and `--pressure_solves` times.
+
 ## Requirements
 
 - Julia ≥ 1.11.9.
@@ -101,6 +108,7 @@ have checked out.
 | `--random_perturbation` | `true` | `false`: smooth (sine) initial perturbation instead of `rand()`, which differs between ranks. Use it to compare runs on different partitions |
 | `--profile` | `false` | Start/stop an external CUDA profiler around the timed steps, after warmup |
 | `--nvtx` | `false` | Add NVTX ranges to selected Breeze (or Oceananigans `NonhydrostaticModel`) host methods and halo/solver calls |
+| `--pressure_solves` | `0` | After the timed steps, time this many pressure solves (source term and `solve!`, the `solve_for_pressure!` and `solve_for_anelastic_pressure!` call sites) and print a `PRESSURE_SOLVE` line; `anelastic` and `oceananigans_nonhydrostatic` only |
 | `--results_file` | none | Append one CSV line of results to this file |
 
 For NCCL communication on two GPUs:

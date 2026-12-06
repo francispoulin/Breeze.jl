@@ -31,6 +31,8 @@
 #####   --profile          true | false: capture the timed steps with Nsight  (default false)
 #####   --nvtx             true | false: annotate Breeze (or, for the oceananigans_* cases,
 #####                      Oceananigans model) host methods                    (default false)
+#####   --pressure_solves  after the timed steps, time this many pressure solves (source term and
+#####                      solve!; anelastic and oceananigans_nonhydrostatic only) (default 0)
 #####   --results_file     append one CSV line of results to this file         (default: none)
 #####
 
@@ -50,6 +52,7 @@ using Printf
 # Reactant, Enzyme, AMDGPU and Metal.
 include(joinpath(@__DIR__, "..", "src", "convective_boundary_layer.jl"))
 include(joinpath(@__DIR__, "oceananigans_rectilinear_buoyancy.jl"))
+include(joinpath(@__DIR__, "pressure_solve.jl"))
 
 const comm   = MPI.COMM_WORLD
 const rank   = MPI.Comm_rank(comm)
@@ -72,6 +75,24 @@ function advance_time_steps!(model, Δt, time_steps)
     return nothing
 end
 
+# Time each pressure solve on every rank from a barrier to the end of its device work, and keep
+# the slowest rank's time. Five untimed solves come first.
+function time_pressure_solves(model, Δt, calls)
+    for _ in 1:5
+        pressure_solve!(model, Δt)
+    end
+    CUDA.synchronize()
+    milliseconds = zeros(calls)
+    for call in 1:calls
+        MPI.Barrier(comm)
+        call_start = time_ns()
+        pressure_solve!(model, Δt)
+        CUDA.synchronize()
+        milliseconds[call] = MPI.Allreduce((time_ns() - call_start) / 1e6, max, comm)
+    end
+    return milliseconds
+end
+
 dynamics_name = option("dynamics", "compressible_splitexplicit")
 comm_name     = uppercase(option("comm", option("communicator", "MPI")))
 Nx, Ny, Nz    = parse_dimensions(option("size", "256x256x128"))
@@ -86,6 +107,7 @@ profile       = parse(Bool, option("profile", "false"))
 nvtx          = parse(Bool, option("nvtx", "false"))
 random_perturbation = option("random_perturbation", "true") == "true"
 distributed   = parse(Bool, option("distributed", "false"))
+pressure_solves = parse(Int, option("pressure_solves", "0"))
 results_file  = option("results_file", "")
 
 if nvtx
@@ -98,6 +120,8 @@ comm_name in ("MPI", "NCCL") || error("--comm must be MPI or NCCL")
 comm_name == uppercase(option("communicator", comm_name)) ||
     error("--comm and --communicator must agree when both are supplied")
 comm_name == "NCCL" && @eval using NCCL
+pressure_solves == 0 || dynamics_name in ("anelastic", "oceananigans_nonhydrostatic") ||
+    error("--pressure_solves needs --dynamics=anelastic or oceananigans_nonhydrostatic, which solve for pressure")
 
 csv_header = "machine,dynamics,float,Nx,Ny,Nz,Rx,Ry,gpus,steps,seconds_per_step,points_per_second,max_abs_w,communication,fields_finite"
 if !isempty(results_file) && isfile(results_file)
@@ -174,6 +198,15 @@ end
 MPI.Barrier(comm)
 elapsed = MPI.Allreduce((time_ns() - start_time) / 1e9, max, comm)
 rank == 0 && @printf("TIMING_END communication=%s elapsed_seconds=%.9f\n", communication_name, elapsed)
+
+# After the timed steps the solve is compiled and the GPU runs at its full clock.
+if pressure_solves > 0
+    solve_milliseconds = sort(time_pressure_solves(model, FT(Δt), pressure_solves))
+    median_milliseconds = (solve_milliseconds[(pressure_solves + 1) ÷ 2] + solve_milliseconds[pressure_solves ÷ 2 + 1]) / 2
+    rank == 0 && @printf("PRESSURE_SOLVE communication=%s calls=%d mean_ms=%.4f median_ms=%.4f min_ms=%.4f max_ms=%.4f\n",
+                         communication_name, pressure_solves, sum(solve_milliseconds) / pressure_solves,
+                         median_milliseconds, first(solve_milliseconds), last(solve_milliseconds))
+end
 
 # A blown-up run gives meaningless throughput, so check the solution is finite and report max |w|.
 local_max_w = maximum(abs, interior(model.velocities.w))
