@@ -1,0 +1,19 @@
+PLACEMENT rank=0 host=rondeau gpu_uuid=27b6f362-d593-fda1-e6fa-43275dcca7da communicator=none threads=1 pool=none
+DEVICE rank=0 uuid=27b6f362-d593-fda1-e6fa-43275dcca7da visible=1
+┌ Info: Distributed CBL benchmark
+│   dynamics_name = "anelastic"
+│   FT = Float32
+│   (Nx, Ny, Nz) = (512, 512, 512)
+│   partition = (1, 1)
+│   nranks = 1
+│   Δt = 0.01
+│   time_steps = 100
+│   communication_name = "SERIAL"
+│   communicator_type = "none"
+└   profile = false
+TIMING_START communication=SERIAL steps=100
+TIMING_END communication=SERIAL elapsed_seconds=21.171552659
+PRESSURE_SOLVE communication=SERIAL calls=50 mean_ms=16.7713 median_ms=16.7636 min_ms=16.6881 max_ms=16.9245
+VALIDATION rank=0 fields_finite=true gpu_used_bytes=16292904960
+RESULT machine=rondeau dynamics=anelastic float=Float32 size=512x512x512 partition=1x1 gpus=1 steps=100 seconds_per_step=2.1172e-01 points_per_second=6.3395e+08 points_per_second_per_gpu=6.3395e+08 max_abs_w=3.552619e-04 communication=SERIAL fields_finite=true
+[rondeau:92547] PMIX ERROR: NO-PERMISSIONS in file dstore_base.c at line 237

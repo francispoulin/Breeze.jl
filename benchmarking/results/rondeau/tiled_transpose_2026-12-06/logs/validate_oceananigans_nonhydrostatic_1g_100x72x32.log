@@ -1,0 +1,15 @@
+TRANSPOSE_METHODS tiled=/u/ajtse/Oceananigans-tiled-transpose/src/Solvers/batched_transpose.jl:93 permutedims=/u/ajtse/Breeze.jl/.runtime/tiled_transpose_2026-12-06/breeze/benchmarking/distributed/validate_tiled_transpose.jl:130
+COMPARE case=oceananigans_nonhydrostatic ranks=1 size=100x72x32 against=repeat_control stage=solve field=pressure identical=true finite=true max_abs_difference=0.000e+00
+COMPARE case=oceananigans_nonhydrostatic ranks=1 size=100x72x32 against=repeat_control stage=final field=u identical=true finite=true max_abs_difference=0.000e+00
+COMPARE case=oceananigans_nonhydrostatic ranks=1 size=100x72x32 against=repeat_control stage=final field=v identical=true finite=true max_abs_difference=0.000e+00
+COMPARE case=oceananigans_nonhydrostatic ranks=1 size=100x72x32 against=repeat_control stage=final field=w identical=true finite=true max_abs_difference=0.000e+00
+COMPARE case=oceananigans_nonhydrostatic ranks=1 size=100x72x32 against=repeat_control stage=final field=b identical=true finite=true max_abs_difference=0.000e+00
+COMPARE case=oceananigans_nonhydrostatic ranks=1 size=100x72x32 against=repeat_control stage=final field=pressure identical=true finite=true max_abs_difference=0.000e+00
+COMPARE case=oceananigans_nonhydrostatic ranks=1 size=100x72x32 against=permutedims! stage=solve field=pressure identical=true finite=true max_abs_difference=0.000e+00
+COMPARE case=oceananigans_nonhydrostatic ranks=1 size=100x72x32 against=permutedims! stage=final field=u identical=true finite=true max_abs_difference=0.000e+00
+COMPARE case=oceananigans_nonhydrostatic ranks=1 size=100x72x32 against=permutedims! stage=final field=v identical=true finite=true max_abs_difference=0.000e+00
+COMPARE case=oceananigans_nonhydrostatic ranks=1 size=100x72x32 against=permutedims! stage=final field=w identical=true finite=true max_abs_difference=0.000e+00
+COMPARE case=oceananigans_nonhydrostatic ranks=1 size=100x72x32 against=permutedims! stage=final field=b identical=true finite=true max_abs_difference=0.000e+00
+COMPARE case=oceananigans_nonhydrostatic ranks=1 size=100x72x32 against=permutedims! stage=final field=pressure identical=true finite=true max_abs_difference=0.000e+00
+TILED_TRANSPOSE_VALIDATION_OK case=oceananigans_nonhydrostatic ranks=1 size=100x72x32 steps=3
+[rondeau:66656] PMIX ERROR: NO-PERMISSIONS in file dstore_base.c at line 237

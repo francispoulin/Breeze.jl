@@ -1,7 +1,30 @@
 # Tiled y-pencil transpose in the pressure solver (Rondeau A100)
 
-Status: **transpose kernel microbenchmark COMPLETE**; bit-for-bit validation and pressure-solve
-and time-step timing in progress.
+Status: **COMPLETE**. 8/8 validation launches bit-for-bit identical; 16/16 timing launches
+complete.
+
+## Speedups, level by level
+
+Float32, 512³ cells per GPU, A100-SXM4-40GB. "Before" is Oceananigans 0.117.2 (GPUArrays'
+`permutedims!`), "after" is the tiled transpose (`batched_transpose!`).
+
+| Level | Case | Before ms | After ms | Saved ms | Speedup |
+|---|---|---|---|---|---|
+| Transpose, one call | ComplexF32 512³ | 6.184 | 1.555 | 4.63 | **3.98×** |
+| Pressure solve | Anelastic, 2 GPUs | 72.67 | 54.17 | 18.50 | **1.34×** |
+| Pressure solve | Nonhydrostatic, 2 GPUs | 84.56 | 66.24 | 18.31 | **1.28×** |
+| Time step | Anelastic, 2 GPUs | 390.9 | 335.1 | 55.8 | **1.17×** |
+| Time step | Nonhydrostatic, 2 GPUs | 380.2 | 324.4 | 55.7 | **1.17×** |
+| Pressure solve, time step | Both models, 1 GPU | | | 0 | 1.00× (no transposes) |
+
+- The savings are what the kernel predicts: 4 transposes per solve × 4.63 ms = 18.5 ms, and
+  3 solves per RK3 step make 55.5 ms.
+- On one GPU nothing changes, because neither single-GPU solver transposes for this grid
+  ([section 3](#3-pressure-solves-and-time-steps)).
+- At 2 GPUs the weak-scaling efficiency (1-GPU step time / 2-GPU step time) rises from 54% to
+  63% (anelastic) and from 56% to 65% (nonhydrostatic).
+
+![Transpose, pressure solve and time step, before and after](tiled_transpose_speedups.png)
 
 ## What changed
 
@@ -32,6 +55,21 @@ one commit on top of the v0.117.2 tag (`52ff8e746`, the same tree as the registr
   `permutedims` for sizes below, at and above the tile, in four element types.
 
 Nothing changes on CPUs, whose transforms never transpose.
+
+### Where the solver transposes
+
+Oceananigans transposes only for a GPU transform along y alone (`DiscreteTransform` with
+`dims == [2]`):
+
+- The distributed solvers (`DistributedFFTBasedPoissonSolver` for nonhydrostatic,
+  `DistributedFourierTridiagonalPoissonSolver` for anelastic) transform one dimension per pencil
+  (`plan_distributed_transforms.jl`). Each solve makes 2 transposes for the forward y-FFT and 2
+  for the backward one.
+- On one GPU, `plan_transforms` batches two adjacent periodic dimensions into one cuFFT plan. For
+  the CBL's (Periodic, Periodic, Bounded) grid, both single-GPU solvers transform x and y together
+  and never transpose. Every topology other than (P, P, P), (P, P, B) and (B, P, P), such as
+  (Periodic, Bounded, Bounded), transforms one dimension at a time and transposes on one GPU too.
+  The Oceananigans Poisson tests below cover these topologies.
 
 ## Does this change what the benchmark scripts run?
 
@@ -73,46 +111,177 @@ one read and one write of every element; the A100-SXM4-40GB peak is 1555 GB/s.
 - The tiled transpose takes as long as a plain copy: 0.4% less in ComplexF32 and 1.6% more in
   ComplexF64. The transpose no longer costs anything beyond moving the bytes.
 - `permutedims!` takes 6.184 ms, within 0.6% of the 6.145 ms measured on GPU 0 on 2026-12-02.
-- In the pressure solve, which makes 4 transposes of ComplexF32 512³ arrays per rank, this would
-  save 4 × (6.184 − 1.555) = **18.5 ms per solve**, and 55.5 ms per RK3 time step.
+- The distributed pressure solve makes 4 transposes of ComplexF32 512³ arrays per rank, so the
+  kernel predicts a saving of 4 × (6.184 − 1.555) = **18.5 ms per solve** and 55.5 ms per RK3
+  time step.
 - The SM clock stayed at 1410 MHz in all 137 busy samples of the `nvidia-smi` trace
   ([kernel/clocks.csv](kernel/clocks.csv)).
 
 ![Per-call time of the three implementations](kernel_per_call.png)
 
+## 2. Bit-for-bit validation
+
+A transpose only moves values, so the tiled transpose must leave every field bitwise unchanged.
+[`benchmarking/distributed/validate_tiled_transpose.jl`](../../../distributed/validate_tiled_transpose.jl)
+builds one model, takes 3 time steps, and saves that state. From the saved state it runs one
+pressure solve and then 3 time steps, three times:
+
+1. with `batched_transpose!`;
+2. again with `batched_transpose!`, a repeat control;
+3. after redefining the GPU method of `permute_dimensions!` to call `permutedims!`, the code path
+   of Oceananigans 0.117.2.
+
+It compares the pressure after the solve and every prognostic, velocity and pressure field after
+the steps, bitwise on every rank. All three runs use the same model, and so the same cuFFT plans,
+because separately built plans need not give bitwise identical results. Each launch prints the
+source location of the method that GPU y-transforms dispatch to before and after the
+redefinition (`batched_transpose.jl:93`, then `validate_tiled_transpose.jl:130`).
+
+| Model | GPUs | Grid | Fields compared | Identical | Max abs. difference |
+|---|---|---|---|---|---|
+| Anelastic CBL | 1 | 100×72×32 | 20 | 20/20 | 0 |
+| Anelastic CBL | 1 | 512×512×512 | 20 | 20/20 | 0 |
+| Anelastic CBL | 2 (2×1, NCCL) | 200×72×32 | 20 | 20/20 | 0 |
+| Anelastic CBL | 2 (2×1, NCCL) | 1024×512×512 | 20 | 20/20 | 0 |
+| Nonhydrostatic | 1 | 100×72×32 | 12 | 12/12 | 0 |
+| Nonhydrostatic | 1 | 512×512×512 | 12 | 12/12 | 0 |
+| Nonhydrostatic | 2 (2×1, NCCL) | 200×72×32 | 12 | 12/12 | 0 |
+| Nonhydrostatic | 2 (2×1, NCCL) | 1024×512×512 | 12 | 12/12 | 0 |
+
+- Each comparison count is 2 references (repeat control, `permutedims!`) × the fields: the
+  pressure after the solve, plus after the steps `ρu, ρv, ρw, ρθ, ρqᵛ, u, v, w` and the pressure
+  anomaly (anelastic) or `u, v, w, b` and the nonhydrostatic pressure (nonhydrostatic). All
+  fields are finite.
+- The 2-GPU launches are the real test, since only the distributed solvers transpose. The
+  200×72×32 grid gives each rank 100×72×32 cells, which is not square and not a multiple of the
+  32-cell tile, so partial tiles are exercised. The 1-GPU launches only confirm that nothing
+  changed where the solver does not transpose.
+- [validation.json](validation.json) has one entry per launch; the `COMPARE` lines are in
+  [logs/](logs/).
+
+Oceananigans' own tests also pass on GPU 1 with the branch, with
+`$R/environment_oceananigans_test` (Oceananigans from the branch plus the test setup's packages,
+at the versions of `environment_after`):
+
+| Test file | Architecture | Result |
+|---|---|---|
+| `test/poisson_solvers/batched_transpose.jl` | CPU and GPU | `Batched transpose \| 41 41` on both |
+| `test/poisson_solvers/regular_grids.jl` | GPU | `Poisson solvers 1 \| 208 208` (26 min) |
+| `test/poisson_solvers/stretched_grids.jl` | GPU | `Poisson solvers 2 \| 288 288` (64 min) |
+
+The Poisson tests check divergence-free solutions and convergence to analytic solutions on all
+eight Periodic/Bounded topologies, including rectangular grids with prime sizes. On one GPU, five
+of these topologies transpose ([Where the solver transposes](#where-the-solver-transposes)), so
+the tests exercise `batched_transpose!` inside the solver.
+
+## 3. Pressure solves and time steps
+
+[`distributed_cbl_benchmark.jl`](../../../distributed/distributed_cbl_benchmark.jl) with
+`--pressure_solves=50` times 50 pressure solves after its timed steps, following 5 untimed ones.
+Each solve sits between an `MPI.Barrier` and a `CUDA.synchronize`, and its time is the maximum
+over ranks. The solve is the model's own: `solve_for_anelastic_pressure!` or Oceananigans'
+`solve_for_pressure!` ([pressure_solve.jl](../../../distributed/pressure_solve.jl)). Every case
+ran twice, in alternating order, and the tables give the mean of the two runs.
+
+Pressure solve, one call (mean of 50 per run):
+
+| Model | GPUs | Transposes per solve | Before ms | After ms | Saved ms | Expected saving ms | Speedup | Run-to-run spread (before / after) |
+|---|---|---|---|---|---|---|---|---|
+| Anelastic | 1 | 0 | 16.79 | 16.77 | 0.02 | 0.00 | 1.001× | 0.2% / 0.0% |
+| Anelastic | 2 | 4 | 72.67 | 54.17 | 18.50 | 18.51 | 1.341× | 0.0% / 0.1% |
+| Nonhydrostatic | 1 | 0 | 32.93 | 32.81 | 0.13 | 0.00 | 1.004× | 0.7% / 0.0% |
+| Nonhydrostatic | 2 | 4 | 84.56 | 66.24 | 18.31 | 18.51 | 1.276× | 0.0% / 0.1% |
+
+Time step (100 timed steps per run, after 10 warm-up steps):
+
+| Model | GPUs | Transposes per step | Before ms | After ms | Saved ms | Expected saving ms | Speedup | Run-to-run spread (before / after) |
+|---|---|---|---|---|---|---|---|---|
+| Anelastic | 1 | 0 | 211.5 | 211.6 | -0.1 | 0.0 | 1.000× | 0.1% / 0.1% |
+| Anelastic | 2 | 12 | 390.9 | 335.1 | 55.8 | 55.5 | 1.166× | 0.7% / 0.4% |
+| Nonhydrostatic | 1 | 0 | 212.3 | 212.4 | -0.1 | 0.0 | 0.999× | 0.0% / 0.1% |
+| Nonhydrostatic | 2 | 12 | 380.2 | 324.4 | 55.7 | 55.5 | 1.172× | 0.3% / 0.0% |
+
+- **2 GPUs**: the measured savings are within 1.1% of the kernel prediction for both models, in
+  the pressure solve and in the full time step. The step saving is 3 times the solve saving
+  (55.8 vs 3 × 18.50 for anelastic). The time step speeds up less than the solve because the
+  pressure solves are 56% of the anelastic 2-GPU step before the change (3 × 72.67 of 390.9 ms)
+  and 48% after.
+- **1 GPU**: no change, within the run-to-run spread. The single-GPU solvers never transpose for
+  this grid ([Where the solver transposes](#where-the-solver-transposes)). The 0.13 ms in the
+  nonhydrostatic solve comes from the second "before" run: its mean is 0.24 ms above its median,
+  and its slowest solve took 38.7 ms. The mean medians of the two versions differ by less than
+  0.01 ms.
+- Even after the change, the 2-GPU anelastic solve takes 3.2× as long as the 1-GPU one (54.2 vs
+  16.8 ms). The distributed solver also does work that this change does not touch: pencil
+  transposes between ranks and separate one-dimensional FFTs.
+- Both versions give the same `max|w|` at the end of every run, and the same peak GPU memory per
+  rank (16 072 / 10 512 MiB on 1 GPU, 21 300 / 15 388 MiB on 2 GPUs, anelastic / nonhydrostatic):
+  the tiled transpose needs no extra memory.
+
 These are Rondeau A100 numbers only; do not compare them with the H100 clusters.
 
 ## How it was run
 
-On Rondeau GPU 1, 2026-12-06. GPUs 0 and 3 held other users' processes. Julia 1.12.7,
+Rondeau, 2026-12-06. GPUs 0 and 3 held other users' processes, so one-GPU runs used GPU 1 and
+two-GPU runs used GPUs 1 and 2. The campaign script checked before each launch that its GPUs held
+no other process and logged any that appeared during the run; there were none. Julia 1.12.7,
 CUDA.jl 6.4.2, GPUArrays 11.5.16, KernelAbstractions 0.9.45, CUDA driver 13.5 and runtime 13.4;
 [kernel/metadata.toml](kernel/metadata.toml) records them. `environment.sh` sets the thread,
 memory-pool and temporary-directory settings of the earlier Rondeau runs.
 
+Every launch ran Breeze from a frozen, clean checkout of commit `edda626` (`$R/breeze`), and the
+"after" environment took Oceananigans from the worktree at `911dc7c`.
+[run_campaign.py](run_campaign.py) checks both commits before it starts.
+
 ```sh
-R=/u/ajtse/Breeze.jl/.runtime/tiled_transpose_2026-12-06   # environments and environment.sh
+R=/u/ajtse/Breeze.jl/.runtime/tiled_transpose_2026-12-06   # environments, Breeze checkout, status.json
 OUT=/u/ajtse/Breeze.jl/benchmarking/results/rondeau/tiled_transpose_2026-12-06
 JULIA=/u/ajtse/.local/opt/julia-1.12.7/bin/julia
-cd $R && export CUDA_VISIBLE_DEVICES=1 && source environment.sh
 
+# 1. The transpose alone
+cd $R && export CUDA_VISIBLE_DEVICES=1 && source environment.sh
 nvidia-smi -i 1 --query-gpu=timestamp,clocks.sm,clocks.mem,utilization.gpu,power.draw \
     --format=csv,nounits -lms 20 > $OUT/kernel/clocks.csv &
 $JULIA --startup-file=no --project=environment_after \
     /u/ajtse/Breeze.jl/benchmarking/distributed/permutedims_benchmark.jl $OUT/kernel 512 100 50
 kill %1
-
 cd $OUT && python3 /u/ajtse/Breeze.jl/benchmarking/distributed/plot_permutedims_benchmark.py \
     kernel_per_call.png "Rondeau GPU 1=kernel"
+
+# 2 and 3. Validation, then timing; then the tables and figure
+cd $OUT && python3 run_campaign.py && python3 report.py
 ```
 
-The Oceananigans test ran on CPU and on GPU 1 with a small environment
-(`$R/environment_oceananigans_test`: Oceananigans from the branch plus the test setup's packages,
-at the versions of `environment_after`): `Batched transpose | 41 41` on both.
+`run_campaign.py` writes each launch's exact command to `logs/<name>.command.sh`. For example,
+the first 2-GPU anelastic timing run was:
+
+```sh
+CUDA_VISIBLE_DEVICES=1,2 bash -c '. $OUT/environment.sh && exec timeout --foreground --kill-after=30s 2400s \
+    mpiexec --bind-to none -n 2 $JULIA --project=$R/environment_before \
+    $R/breeze/benchmarking/distributed/distributed_cbl_benchmark.jl --dynamics=anelastic \
+    --size=1024x512x512 --partition=2x1 --time_step=0.005 --float_type=Float32 --simplified=false \
+    --random_perturbation=false --comm=NCCL --warmup_steps=10 --time_steps=100 --pressure_solves=50'
+```
+
+- Grids: 512×512×512 on 1 GPU (plain `GPU()`), and 1024×512×512 on 2 GPUs (2×1 partition, NCCL
+  communication, MPI launch).
+- Time steps: anelastic 0.01 s on 1 GPU and 0.005 s on 2 GPUs (the weak-scaling Δt of the
+  compressible matrix), nonhydrostatic 10 s.
+- Order: the first repetition ran before → after for each case, and the second ran after →
+  before.
 
 ## Files
 
 | File | Contents |
 |---|---|
-| `kernel/` | `permutedims_times.csv` (one row per timed call), `permutedims_summary.csv` (the table above), `metadata.toml`, `clocks.csv` (`nvidia-smi` trace of GPU 1), `run.log` |
-| `kernel_per_call.png` | Per-call time of the three implementations |
+| `kernel/` | `permutedims_times.csv` (one row per timed call), `permutedims_summary.csv` (section 1 table), `metadata.toml`, `clocks.csv` (`nvidia-smi` trace of GPU 1), `run.log` |
+| `kernel_per_call.png` | Per-call time of the three transpose implementations |
+| `validation.json` | One entry per validation launch: comparisons identical, transpose methods, peak memory |
+| `runs.json`, `measurements.csv` | One entry or row per timing launch: seconds per step, pressure-solve statistics, `max\|w\|`, peak memory |
+| `memory_samples.csv` | `nvidia-smi` memory samples, once a second, for every launch |
+| `plan.json` | Commits, environments, layouts, time steps and launch order of the campaign |
+| `logs/` | Every launch's command and full output |
+| `summary.csv`, `summary.md` | The section 1 and 3 tables, written by `report.py` |
+| `tiled_transpose_speedups.png`, `.svg` | Transpose, pressure solve and time step, before and after |
+| `run_campaign.py`, `report.py` | Campaign runner and report |
 | `environment_before/`, `environment_after/`, `environment.sh` | Julia environments and shell settings |

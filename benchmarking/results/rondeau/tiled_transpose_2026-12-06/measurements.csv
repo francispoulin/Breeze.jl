@@ -1,0 +1,17 @@
+name,version,dynamics,gpus,size,partition,time_step,repetition,seconds_per_step,pressure_solve_mean_ms,pressure_solve_median_ms,pressure_solve_min_ms,pressure_solve_max_ms,max_abs_w,peak_memory_mib_max_rank,state
+before_anelastic_1g_r1,before,anelastic,1,512x512x512,1x1,0.01,1,0.21142,16.7658,16.76,16.6847,16.9747,0.0003552619,16072,COMPLETE
+after_anelastic_1g_r1,after,anelastic,1,512x512x512,1x1,0.01,1,0.21172,16.7713,16.7636,16.6881,16.9245,0.0003552619,16072,COMPLETE
+before_oceananigans_nonhydrostatic_1g_r1,before,oceananigans_nonhydrostatic,1,512x512x512,1x1,10.0,1,0.21236,32.8114,32.7919,32.745,33.44,2.108434e-05,10512,COMPLETE
+after_oceananigans_nonhydrostatic_1g_r1,after,oceananigans_nonhydrostatic,1,512x512x512,1x1,10.0,1,0.21252,32.8127,32.8008,32.7511,33.0189,2.108434e-05,10512,COMPLETE
+before_anelastic_2g_r1,before,anelastic,2,1024x512x512,2x1,0.005,1,0.38958,72.6566,72.6365,72.1958,73.6338,0.000178117,21300,COMPLETE
+after_anelastic_2g_r1,after,anelastic,2,1024x512x512,2x1,0.005,1,0.33583,54.1954,54.143,53.6261,56.0239,0.000178117,21300,COMPLETE
+before_oceananigans_nonhydrostatic_2g_r1,before,oceananigans_nonhydrostatic,2,1024x512x512,2x1,10.0,1,0.38079,84.5616,84.556,84.261,85.0276,2.10808e-05,15388,COMPLETE
+after_oceananigans_nonhydrostatic_2g_r1,after,oceananigans_nonhydrostatic,2,1024x512x512,2x1,10.0,1,0.32435,66.2176,66.203,65.9049,66.562,2.10808e-05,15388,COMPLETE
+after_anelastic_1g_r2,after,anelastic,1,512x512x512,1x1,0.01,2,0.21151,16.7698,16.7543,16.6821,16.9558,0.0003552619,16072,COMPLETE
+before_anelastic_1g_r2,before,anelastic,1,512x512x512,1x1,0.01,2,0.21163,16.8063,16.7742,16.6953,17.568,0.0003552619,16072,COMPLETE
+after_oceananigans_nonhydrostatic_1g_r2,after,oceananigans_nonhydrostatic,1,512x512x512,1x1,10.0,2,0.21232,32.8039,32.7987,32.7492,32.9694,2.108434e-05,10512,COMPLETE
+before_oceananigans_nonhydrostatic_1g_r2,before,oceananigans_nonhydrostatic,1,512x512x512,1x1,10.0,2,0.21226,33.0582,32.8218,32.7564,38.6829,2.108434e-05,10512,COMPLETE
+after_anelastic_2g_r2,after,anelastic,2,1024x512x512,2x1,0.005,2,0.33436,54.144,54.1329,53.7234,54.7389,0.000178117,21300,COMPLETE
+before_anelastic_2g_r2,before,anelastic,2,1024x512x512,2x1,0.005,2,0.39217,72.674,72.5682,72.1467,74.4677,0.000178117,21300,COMPLETE
+after_oceananigans_nonhydrostatic_2g_r2,after,oceananigans_nonhydrostatic,2,1024x512x512,2x1,10.0,2,0.32448,66.2664,66.2175,66.0133,66.6768,2.10808e-05,15388,COMPLETE
+before_oceananigans_nonhydrostatic_2g_r2,before,oceananigans_nonhydrostatic,2,1024x512x512,2x1,10.0,2,0.37952,84.5502,84.5453,84.3583,84.8686,2.10808e-05,15388,COMPLETE
