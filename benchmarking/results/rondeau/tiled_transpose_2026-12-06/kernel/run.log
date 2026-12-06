@@ -1,0 +1,51 @@
+┌ Info: Device
+│   gpu_name = "NVIDIA A100-SXM4-40GB"
+└   CUDA_VISIBLE_DEVICES = "1"
+┌ Info: Arrays
+│   name = "permutedims!"
+│   FT = Float32
+│   typeof(A) = CuArray{ComplexF32, 3, CUDACore.DeviceMemory}
+│   size(A) = (512, 512, 512)
+│   typeof(B) = CuArray{ComplexF32, 3, CUDACore.DeviceMemory}
+└   size(B) = (512, 512, 512)
+┌ Info: Arrays
+│   name = "batched_transpose!"
+│   FT = Float32
+│   typeof(A) = CuArray{ComplexF32, 3, CUDACore.DeviceMemory}
+│   size(A) = (512, 512, 512)
+│   typeof(B) = CuArray{ComplexF32, 3, CUDACore.DeviceMemory}
+└   size(B) = (512, 512, 512)
+┌ Info: Arrays
+│   name = "copyto!"
+│   FT = Float32
+│   typeof(A) = CuArray{ComplexF32, 3, CUDACore.DeviceMemory}
+│   size(A) = (512, 512, 512)
+│   typeof(B) = CuArray{ComplexF32, 3, CUDACore.DeviceMemory}
+└   size(B) = (512, 512, 512)
+┌ Info: Arrays
+│   name = "permutedims!"
+│   FT = Float64
+│   typeof(A) = CuArray{ComplexF64, 3, CUDACore.DeviceMemory}
+│   size(A) = (512, 512, 512)
+│   typeof(B) = CuArray{ComplexF64, 3, CUDACore.DeviceMemory}
+└   size(B) = (512, 512, 512)
+┌ Info: Arrays
+│   name = "batched_transpose!"
+│   FT = Float64
+│   typeof(A) = CuArray{ComplexF64, 3, CUDACore.DeviceMemory}
+│   size(A) = (512, 512, 512)
+│   typeof(B) = CuArray{ComplexF64, 3, CUDACore.DeviceMemory}
+└   size(B) = (512, 512, 512)
+┌ Info: Arrays
+│   name = "copyto!"
+│   FT = Float64
+│   typeof(A) = CuArray{ComplexF64, 3, CUDACore.DeviceMemory}
+│   size(A) = (512, 512, 512)
+│   typeof(B) = CuArray{ComplexF64, 3, CUDACore.DeviceMemory}
+└   size(B) = (512, 512, 512)
+permutedims!       Complex{Float32} mean 6.1836 ms  median 6.1722  min 6.1532  max 6.4133  std 0.0379  (347.3 GB/s effective)
+batched_transpose! Complex{Float32} mean 1.5551 ms  median 1.5514  min 1.5452  max 1.6394  std 0.0142  (1380.9 GB/s effective)
+copyto!            Complex{Float32} mean 1.5621 ms  median 1.5616  min 1.5565  max 1.5954  std 0.0046  (1374.8 GB/s effective)
+permutedims!       Complex{Float64} mean 7.4041 ms  median 7.3994  min 7.3523  max 7.5428  std 0.0311  (580.1 GB/s effective)
+batched_transpose! Complex{Float64} mean 3.1697 ms  median 3.1652  min 3.1508  max 3.2266  std 0.0153  (1355.0 GB/s effective)
+copyto!            Complex{Float64} mean 3.1207 ms  median 3.1171  min 3.1068  max 3.1703  std 0.0114  (1376.3 GB/s effective)

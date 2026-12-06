@@ -49,10 +49,17 @@ outermost `update_state!` inside `time_step!`.
 `permutedims_benchmark.jl <output directory> [N] [calls] [warmup]` times, on one GPU and without
 MPI, the `permutedims!(B, A, (2, 1, 3))` that the distributed FFT Poisson solver makes around every
 y-FFT (`gpu_permutedims_kernel_`), on arrays built the same way as the solver's `yfield` and
-`buffer.y`, in ComplexF32 and ComplexF64. It writes per-call and summary CSVs;
+`buffer.y`, in ComplexF32 and ComplexF64. When the loaded Oceananigans defines
+`Solvers.batched_transpose!` (the shared-memory tiled transpose on the `tiled-transpose` branch of
+[our Oceananigans fork](https://github.com/AndiJingzhiTse/Oceananigans.jl/tree/tiled-transpose)),
+it times that too, and it always times `copyto!` of the same arrays, the speed of moving the same
+bytes without a transpose. It writes per-call and summary CSVs, one row per implementation;
 `plot_permutedims_benchmark.py` plots per-call times. Use enough warm-up calls for the GPU to reach
 its full SM clock (50 at 512³ on an A100). Results:
-[`../results/rondeau/permutedims_512_cubed_2026-12-02`](../results/rondeau/permutedims_512_cubed_2026-12-02/README.md).
+[`../results/rondeau/permutedims_512_cubed_2026-12-02`](../results/rondeau/permutedims_512_cubed_2026-12-02/README.md)
+(`permutedims!` only) and
+[`../results/rondeau/tiled_transpose_2026-12-06`](../results/rondeau/tiled_transpose_2026-12-06/README.md)
+(all three, and the tiled transpose in the pressure solver).
 
 ## Requirements
 

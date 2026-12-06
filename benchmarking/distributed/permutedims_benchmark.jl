@@ -14,18 +14,26 @@
 #
 # for each forward and backward y-FFT: 4 calls per pressure solve.
 #
-# This script builds the same two arrays on a single GPU and times that call alone, per
-# element type: one correctness check, `warmup` untimed calls, then `calls` calls, each
-# timed with CUDA events. Calls alternate between `A → B` and `B → A`, as in the solver.
+# This script builds the same two arrays on a single GPU and times, per element type:
+#
+# - `permutedims!`: GPUArrays' generic kernel, which the solver calls in Oceananigans 0.117.2;
+# - `batched_transpose!`: the shared-memory tiled transpose that replaces it on the
+#   `tiled-transpose` branch of Oceananigans (timed only when the loaded Oceananigans defines it);
+# - `copyto!`: a plain device-to-device copy of the same bytes, the speed a transpose can approach.
+#
+# Each implementation gets one correctness check (the transposes only), `warmup` untimed calls,
+# then `calls` calls, each timed with CUDA events. Calls alternate between `A → B` and `B → A`,
+# as in the solver.
 #
 # Usage:
 #   julia --project=<environment> permutedims_benchmark.jl <output directory> [N] [calls] [warmup]
 #
 # Writes `permutedims_times.csv` (one row per timed call), `permutedims_summary.csv`
-# (one row per element type) and `metadata.toml` to the output directory.
+# (one row per implementation and element type) and `metadata.toml` to the output directory.
 
 using Oceananigans
 using Oceananigans.Architectures: on_architecture
+using Oceananigans.Solvers: Solvers
 using CUDA
 using Dates: now
 using Printf: @printf, @sprintf
@@ -39,6 +47,16 @@ calls  = length(ARGS) >= 3 ? parse(Int, ARGS[3]) : 100
 warmup = length(ARGS) >= 4 ? parse(Int, ARGS[4]) : 5
 
 const permutation = (2, 1, 3)
+
+transpose_with_permutedims!(destination, source) = permutedims!(destination, source, permutation)
+
+implementations = Pair{String, Function}["permutedims!" => transpose_with_permutedims!]
+if isdefined(Solvers, :batched_transpose!)
+    push!(implementations, "batched_transpose!" => Solvers.batched_transpose!)
+else
+    @warn "This Oceananigans does not define Solvers.batched_transpose!; timing permutedims! and copyto! only"
+end
+push!(implementations, "copyto!" => copyto!)
 
 mkpath(output_directory)
 
@@ -56,23 +74,28 @@ function solver_arrays(FT, N)
     return A, B
 end
 
-function benchmark_permutedims(FT, N, calls, warmup)
+function benchmark(implementation, FT, N, calls, warmup)
+    name, transpose! = implementation
     A, B = solver_arrays(FT, N)
-    @info "Arrays" FT typeof(A) size(A) typeof(B) size(B)
+    @info "Arrays" name FT typeof(A) size(A) typeof(B) size(B)
 
-    # Fill A with random values and check one round trip against Base's CPU permutedims.
     A_host = rand!(Xoshiro(1), Array{Complex{FT}}(undef, size(A)))
     copyto!(A, A_host)
-    permutedims!(B, A, permutation)
-    Array(B) == permutedims(A_host, permutation) || error("permutedims!(B, A) is wrong for $FT")
-    permutedims!(A, B, permutation)
-    Array(A) == A_host || error("permutedims!(A, B) is wrong for $FT")
+
+    # Check one round trip of each transpose against Base's CPU permutedims. copyto! is not a
+    # transpose: it only sets the speed of moving the same bytes.
+    if name != "copyto!"
+        transpose!(B, A)
+        Array(B) == permutedims(A_host, permutation) || error("$name(B, A) is wrong for $FT")
+        transpose!(A, B)
+        Array(A) == A_host || error("$name(A, B) is wrong for $FT")
+    end
     A_host = nothing
     GC.gc()
 
     for call in 1:warmup
         destination, source = isodd(call) ? (B, A) : (A, B)
-        permutedims!(destination, source, permutation)
+        transpose!(destination, source)
     end
     CUDA.synchronize()
 
@@ -81,7 +104,7 @@ function benchmark_permutedims(FT, N, calls, warmup)
     for call in 1:calls
         destination, source = isodd(call + warmup) ? (B, A) : (A, B)
         directions[call] = destination === B ? "A_to_B" : "B_to_A"
-        milliseconds[call] = 1000 * CUDA.@elapsed permutedims!(destination, source, permutation)
+        milliseconds[call] = 1000 * CUDA.@elapsed transpose!(destination, source)
     end
 
     bytes_per_array = sizeof(A)
@@ -89,24 +112,25 @@ function benchmark_permutedims(FT, N, calls, warmup)
     GC.gc(true)
     CUDA.reclaim()
 
-    return (; element_type = "Complex{$FT}", bytes_per_array, milliseconds, directions)
+    return (; implementation = name, element_type = "Complex{$FT}", bytes_per_array, milliseconds, directions)
 end
 
 device = CUDA.device()
 gpu_name = CUDA.name(device)
 @info "Device" gpu_name CUDA_VISIBLE_DEVICES = get(ENV, "CUDA_VISIBLE_DEVICES", "unset")
 
-results = [benchmark_permutedims(FT, N, calls, warmup) for FT in (Float32, Float64)]
+results = [benchmark(implementation, FT, N, calls, warmup)
+           for FT in (Float32, Float64) for implementation in implementations]
 
 open(joinpath(output_directory, "permutedims_times.csv"), "w") do io
-    println(io, "element_type,call,direction,milliseconds")
+    println(io, "implementation,element_type,call,direction,milliseconds")
     for result in results, call in eachindex(result.milliseconds)
-        @printf(io, "%s,%d,%s,%.6f\n", result.element_type, call,
+        @printf(io, "%s,%s,%d,%s,%.6f\n", result.implementation, result.element_type, call,
                 result.directions[call], result.milliseconds[call])
     end
 end
 
-summary_header = "element_type,size,bytes_per_array,calls,warmup,mean_ms,median_ms,min_ms,max_ms,std_ms,effective_bandwidth_GB_per_s"
+summary_header = "implementation,element_type,size,bytes_per_array,calls,warmup,mean_ms,median_ms,min_ms,max_ms,std_ms,effective_bandwidth_GB_per_s"
 
 open(joinpath(output_directory, "permutedims_summary.csv"), "w") do io
     println(io, summary_header)
@@ -114,11 +138,11 @@ open(joinpath(output_directory, "permutedims_summary.csv"), "w") do io
         t = result.milliseconds
         # One read and one write of every element per call.
         bandwidth = 2 * result.bytes_per_array / (mean(t) / 1000) / 1e9
-        @printf(io, "%s,%dx%dx%d,%d,%d,%d,%.4f,%.4f,%.4f,%.4f,%.4f,%.1f\n",
-                result.element_type, N, N, N, result.bytes_per_array, calls, warmup,
+        @printf(io, "%s,%s,%dx%dx%d,%d,%d,%d,%.4f,%.4f,%.4f,%.4f,%.4f,%.1f\n",
+                result.implementation, result.element_type, N, N, N, result.bytes_per_array, calls, warmup,
                 mean(t), median(t), minimum(t), maximum(t), std(t), bandwidth)
-        @printf("%-16s mean %.4f ms  median %.4f  min %.4f  max %.4f  std %.4f  (%.1f GB/s effective)\n",
-                result.element_type, mean(t), median(t), minimum(t), maximum(t), std(t), bandwidth)
+        @printf("%-18s %-16s mean %.4f ms  median %.4f  min %.4f  max %.4f  std %.4f  (%.1f GB/s effective)\n",
+                result.implementation, result.element_type, mean(t), median(t), minimum(t), maximum(t), std(t), bandwidth)
     end
 end
 
@@ -133,6 +157,8 @@ open(joinpath(output_directory, "metadata.toml"), "w") do io
     println(io, "cuda_runtime = \"", CUDA.runtime_version(), "\"")
     println(io, "julia = \"", VERSION, "\"")
     println(io, "oceananigans = \"", pkgversion(Oceananigans), "\"")
+    println(io, "oceananigans_path = \"", pkgdir(Oceananigans), "\"")
+    println(io, "implementations = [", join(("\"" * first(i) * "\"" for i in implementations), ", "), "]")
     println(io, "cuda_jl = \"", pkgversion(CUDA), "\"")
     println(io, "gpuarrays = \"", loaded_version("GPUArrays", "0c68f7d7-f131-5f86-a1c3-88cf8149b2d7"), "\"")
     println(io, "kernelabstractions = \"", loaded_version("KernelAbstractions", "63c18a36-062a-441e-b654-da1e3ab1ce7c"), "\"")

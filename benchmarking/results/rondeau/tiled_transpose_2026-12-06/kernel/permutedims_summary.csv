@@ -1,0 +1,7 @@
+implementation,element_type,size,bytes_per_array,calls,warmup,mean_ms,median_ms,min_ms,max_ms,std_ms,effective_bandwidth_GB_per_s
+permutedims!,Complex{Float32},512x512x512,1073741824,100,50,6.1836,6.1722,6.1532,6.4133,0.0379,347.3
+batched_transpose!,Complex{Float32},512x512x512,1073741824,100,50,1.5551,1.5514,1.5452,1.6394,0.0142,1380.9
+copyto!,Complex{Float32},512x512x512,1073741824,100,50,1.5621,1.5616,1.5565,1.5954,0.0046,1374.8
+permutedims!,Complex{Float64},512x512x512,2147483648,100,50,7.4041,7.3994,7.3523,7.5428,0.0311,580.1
+batched_transpose!,Complex{Float64},512x512x512,2147483648,100,50,3.1697,3.1652,3.1508,3.2266,0.0153,1355.0
+copyto!,Complex{Float64},512x512x512,2147483648,100,50,3.1207,3.1171,3.1068,3.1703,0.0114,1376.3
