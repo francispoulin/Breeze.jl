@@ -1,7 +1,7 @@
 # Tiled y-pencil transpose in the pressure solver (Rondeau A100)
 
-Status: **COMPLETE**. 8/8 validation launches bit-for-bit identical; 16/16 timing launches
-complete.
+Status: **COMPLETE**. 12/12 validation launches bit-for-bit identical; 24/24 timing launches
+complete (1 and 2 GPUs on 2026-12-06, 4 GPUs on 2026-12-07).
 
 ## Speedups, level by level
 
@@ -12,17 +12,24 @@ Float32, 512³ cells per GPU, A100-SXM4-40GB. "Before" is Oceananigans 0.117.2 (
 |---|---|---|---|---|---|
 | Transpose, one call | ComplexF32 512³ | 6.184 | 1.555 | 4.63 | **3.98×** |
 | Pressure solve | Anelastic, 2 GPUs | 72.67 | 54.17 | 18.50 | **1.34×** |
+| Pressure solve | Anelastic, 4 GPUs | 67.90 | 49.54 | 18.36 | **1.37×** |
 | Pressure solve | Nonhydrostatic, 2 GPUs | 84.56 | 66.24 | 18.31 | **1.28×** |
+| Pressure solve | Nonhydrostatic, 4 GPUs | 77.32 | 58.99 | 18.33 | **1.31×** |
 | Time step | Anelastic, 2 GPUs | 390.9 | 335.1 | 55.8 | **1.17×** |
+| Time step | Anelastic, 4 GPUs | 364.4 | 309.1 | 55.3 | **1.18×** |
 | Time step | Nonhydrostatic, 2 GPUs | 380.2 | 324.4 | 55.7 | **1.17×** |
+| Time step | Nonhydrostatic, 4 GPUs | 357.8 | 301.8 | 56.0 | **1.19×** |
 | Pressure solve, time step | Both models, 1 GPU | | | 0 | 1.00× (no transposes) |
 
-- The savings are what the kernel predicts: 4 transposes per solve × 4.63 ms = 18.5 ms, and
-  3 solves per RK3 step make 55.5 ms.
+- The savings are what the kernel predicts, on 2 and on 4 GPUs: 4 transposes per solve ×
+  4.63 ms = 18.5 ms, and 3 solves per RK3 step make 55.5 ms. Each rank holds 512³ cells and
+  transposes the same 512³ arrays whatever the GPU count, so the saving per step does not grow
+  or shrink with the GPU count.
 - On one GPU nothing changes, because neither single-GPU solver transposes for this grid
   ([section 3](#3-pressure-solves-and-time-steps)).
-- At 2 GPUs the weak-scaling efficiency (1-GPU step time / 2-GPU step time) rises from 54% to
-  63% (anelastic) and from 56% to 65% (nonhydrostatic).
+- Weak-scaling efficiency (1-GPU step time / N-GPU step time) rises from 54% to 63% at 2 GPUs
+  and from 58% to 68% at 4 GPUs (anelastic), and from 56% to 65% and from 59% to 70%
+  (nonhydrostatic).
 
 ![Transpose, pressure solve and time step, before and after](tiled_transpose_speedups.png)
 
@@ -143,18 +150,22 @@ redefinition (`batched_transpose.jl:93`, then `validate_tiled_transpose.jl:130`)
 | Anelastic CBL | 1 | 512×512×512 | 20 | 20/20 | 0 |
 | Anelastic CBL | 2 (2×1, NCCL) | 200×72×32 | 20 | 20/20 | 0 |
 | Anelastic CBL | 2 (2×1, NCCL) | 1024×512×512 | 20 | 20/20 | 0 |
+| Anelastic CBL | 4 (4×1, NCCL) | 400×72×32 | 20 | 20/20 | 0 |
+| Anelastic CBL | 4 (4×1, NCCL) | 2048×512×512 | 20 | 20/20 | 0 |
 | Nonhydrostatic | 1 | 100×72×32 | 12 | 12/12 | 0 |
 | Nonhydrostatic | 1 | 512×512×512 | 12 | 12/12 | 0 |
 | Nonhydrostatic | 2 (2×1, NCCL) | 200×72×32 | 12 | 12/12 | 0 |
 | Nonhydrostatic | 2 (2×1, NCCL) | 1024×512×512 | 12 | 12/12 | 0 |
+| Nonhydrostatic | 4 (4×1, NCCL) | 400×72×32 | 12 | 12/12 | 0 |
+| Nonhydrostatic | 4 (4×1, NCCL) | 2048×512×512 | 12 | 12/12 | 0 |
 
 - Each comparison count is 2 references (repeat control, `permutedims!`) × the fields: the
   pressure after the solve, plus after the steps `ρu, ρv, ρw, ρθ, ρqᵛ, u, v, w` and the pressure
   anomaly (anelastic) or `u, v, w, b` and the nonhydrostatic pressure (nonhydrostatic). All
   fields are finite.
-- The 2-GPU launches are the real test, since only the distributed solvers transpose. The
-  200×72×32 grid gives each rank 100×72×32 cells, which is not square and not a multiple of the
-  32-cell tile, so partial tiles are exercised. The 1-GPU launches only confirm that nothing
+- The 2- and 4-GPU launches are the real test, since only the distributed solvers transpose.
+  The 200×72×32 and 400×72×32 grids give each rank 100×72×32 cells, which is not square and not
+  a multiple of the 32-cell tile, so partial tiles are exercised. The 1-GPU launches only confirm that nothing
   changed where the solver does not transpose.
 - [validation.json](validation.json) has one entry per launch; the `COMPARE` lines are in
   [logs/](logs/).
@@ -189,8 +200,10 @@ Pressure solve, one call (mean of 50 per run):
 |---|---|---|---|---|---|---|---|---|
 | Anelastic | 1 | 0 | 16.79 | 16.77 | 0.02 | 0.00 | 1.001× | 0.2% / 0.0% |
 | Anelastic | 2 | 4 | 72.67 | 54.17 | 18.50 | 18.51 | 1.341× | 0.0% / 0.1% |
+| Anelastic | 4 | 4 | 67.90 | 49.54 | 18.36 | 18.51 | 1.371× | 1.7% / 1.6% |
 | Nonhydrostatic | 1 | 0 | 32.93 | 32.81 | 0.13 | 0.00 | 1.004× | 0.7% / 0.0% |
 | Nonhydrostatic | 2 | 4 | 84.56 | 66.24 | 18.31 | 18.51 | 1.276× | 0.0% / 0.1% |
+| Nonhydrostatic | 4 | 4 | 77.32 | 58.99 | 18.33 | 18.51 | 1.311× | 0.1% / 0.0% |
 
 Time step (100 timed steps per run, after 10 warm-up steps):
 
@@ -198,32 +211,41 @@ Time step (100 timed steps per run, after 10 warm-up steps):
 |---|---|---|---|---|---|---|---|---|
 | Anelastic | 1 | 0 | 211.5 | 211.6 | -0.1 | 0.0 | 1.000× | 0.1% / 0.1% |
 | Anelastic | 2 | 12 | 390.9 | 335.1 | 55.8 | 55.5 | 1.166× | 0.7% / 0.4% |
+| Anelastic | 4 | 12 | 364.4 | 309.1 | 55.3 | 55.5 | 1.179× | 0.2% / 0.1% |
 | Nonhydrostatic | 1 | 0 | 212.3 | 212.4 | -0.1 | 0.0 | 0.999× | 0.0% / 0.1% |
 | Nonhydrostatic | 2 | 12 | 380.2 | 324.4 | 55.7 | 55.5 | 1.172× | 0.3% / 0.0% |
+| Nonhydrostatic | 4 | 12 | 357.8 | 301.8 | 56.0 | 55.5 | 1.185× | 0.5% / 0.1% |
 
-- **2 GPUs**: the measured savings are within 1.1% of the kernel prediction for both models, in
-  the pressure solve and in the full time step. The step saving is 3 times the solve saving
-  (55.8 vs 3 × 18.50 for anelastic). The time step speeds up less than the solve because the
-  pressure solves are 56% of the anelastic 2-GPU step before the change (3 × 72.67 of 390.9 ms)
-  and 48% after.
+- **2 and 4 GPUs**: the measured savings are within 1.1% of the kernel prediction for both
+  models, in the pressure solve and in the full time step. The step saving is 3 times the solve
+  saving (55.8 vs 3 × 18.50 for anelastic on 2 GPUs). The time step speeds up less than the solve
+  because the pressure solves are 56% of the anelastic step before the change (3 × 72.67 of
+  390.9 ms on 2 GPUs, 3 × 67.90 of 364.4 ms on 4) and 48% after.
+- **4-GPU anelastic solves** include occasional slow ones, in both versions (slowest 122 ms
+  after, 121 ms before), so their means sit 2–3 ms above their medians. By medians the
+  saving is 18.39 ms (65.53 → 47.14 ms).
+- The 4-GPU runs are faster than the 2-GPU runs in both versions (364.4 vs 390.9 ms per
+  anelastic step before the change). This study does not look into why.
 - **1 GPU**: no change, within the run-to-run spread. The single-GPU solvers never transpose for
   this grid ([Where the solver transposes](#where-the-solver-transposes)). The 0.13 ms in the
   nonhydrostatic solve comes from the second "before" run: its mean is 0.24 ms above its median,
   and its slowest solve took 38.7 ms. The mean medians of the two versions differ by less than
   0.01 ms.
 - Even after the change, the 2-GPU anelastic solve takes 3.2× as long as the 1-GPU one (54.2 vs
-  16.8 ms). The distributed solver also does work that this change does not touch: pencil
+  16.8 ms), and the 4-GPU solve 3.0× (49.5 ms). The distributed solver also does work that this change does not touch: pencil
   transposes between ranks and separate one-dimensional FFTs.
-- Both versions give the same `max|w|` at the end of every run, and the same peak GPU memory per
-  rank (16 072 / 10 512 MiB on 1 GPU, 21 300 / 15 388 MiB on 2 GPUs, anelastic / nonhydrostatic):
-  the tiled transpose needs no extra memory.
+- Both versions give the same `max|w|` at the end of every run, and the same peak GPU memory on
+  the busiest rank (16 072 / 10 512 MiB on 1 GPU, 21 300 / 15 388 MiB on 2 GPUs, 21 958 /
+  16 014 MiB on 4 GPUs, anelastic / nonhydrostatic): the tiled transpose needs no extra memory.
+- The 4-GPU weak-scaling efficiencies divide by the 1-GPU step times of 2026-12-06 (GPU 1).
 
 These are Rondeau A100 numbers only; do not compare them with the H100 clusters.
 
 ## How it was run
 
-Rondeau, 2026-12-06. GPUs 0 and 3 held other users' processes, so one-GPU runs used GPU 1 and
-two-GPU runs used GPUs 1 and 2. The campaign script checked before each launch that its GPUs held
+Rondeau, 2026-12-06 and 2026-12-07. On 2026-12-06 GPUs 0 and 3 held other users' processes, so
+one-GPU runs used GPU 1 and two-GPU runs used GPUs 1 and 2. The 4-GPU runs (GPUs 0–3, all four
+connected by NVLink) waited until GPU 3 was free on 2026-12-07. The campaign script checked before each launch that its GPUs held
 no other process and logged any that appeared during the run; there were none. Julia 1.12.7,
 CUDA.jl 6.4.2, GPUArrays 11.5.16, KernelAbstractions 0.9.45, CUDA driver 13.5 and runtime 13.4;
 [kernel/metadata.toml](kernel/metadata.toml) records them. `environment.sh` sets the thread,
@@ -248,7 +270,8 @@ kill %1
 cd $OUT && python3 /u/ajtse/Breeze.jl/benchmarking/distributed/plot_permutedims_benchmark.py \
     kernel_per_call.png "Rondeau GPU 1=kernel"
 
-# 2 and 3. Validation, then timing; then the tables and figure
+# 2 and 3. Validation, then timing; then the tables and figure. The script skips launches that
+# are already COMPLETE: the 4-GPU layout was added to LAYOUTS on 2026-12-07 and the script rerun.
 cd $OUT && python3 run_campaign.py && python3 report.py
 ```
 
@@ -263,10 +286,10 @@ CUDA_VISIBLE_DEVICES=1,2 bash -c '. $OUT/environment.sh && exec timeout --foregr
     --random_perturbation=false --comm=NCCL --warmup_steps=10 --time_steps=100 --pressure_solves=50'
 ```
 
-- Grids: 512×512×512 on 1 GPU (plain `GPU()`), and 1024×512×512 on 2 GPUs (2×1 partition, NCCL
-  communication, MPI launch).
-- Time steps: anelastic 0.01 s on 1 GPU and 0.005 s on 2 GPUs (the weak-scaling Δt of the
-  compressible matrix), nonhydrostatic 10 s.
+- Grids: 512×512×512 on 1 GPU (plain `GPU()`), 1024×512×512 on 2 GPUs (2×1 partition) and
+  2048×512×512 on 4 GPUs (4×1 partition); NCCL communication and MPI launch on several GPUs.
+- Time steps: anelastic 0.01 s on 1 GPU, 0.005 s on 2 GPUs and 0.0025 s on 4 GPUs (the
+  weak-scaling Δt of the compressible matrix), nonhydrostatic 10 s.
 - Order: the first repetition ran before → after for each case, and the second ran after →
   before.
 

@@ -15,3 +15,11 @@ after_anelastic_2g_r2,after,anelastic,2,1024x512x512,2x1,0.005,2,0.33436,54.144,
 before_anelastic_2g_r2,before,anelastic,2,1024x512x512,2x1,0.005,2,0.39217,72.674,72.5682,72.1467,74.4677,0.000178117,21300,COMPLETE
 after_oceananigans_nonhydrostatic_2g_r2,after,oceananigans_nonhydrostatic,2,1024x512x512,2x1,10.0,2,0.32448,66.2664,66.2175,66.0133,66.6768,2.10808e-05,15388,COMPLETE
 before_oceananigans_nonhydrostatic_2g_r2,before,oceananigans_nonhydrostatic,2,1024x512x512,2x1,10.0,2,0.37952,84.5502,84.5453,84.3583,84.8686,2.10808e-05,15388,COMPLETE
+before_anelastic_4g_r1,before,anelastic,4,2048x512x512,4x1,0.0025,1,0.36479,68.4672,65.5841,64.8746,121.0272,9.91244e-05,21958,COMPLETE
+after_anelastic_4g_r1,after,anelastic,4,2048x512x512,4x1,0.0025,1,0.30896,49.1502,47.148,46.6701,81.2555,9.91244e-05,21958,COMPLETE
+before_oceananigans_nonhydrostatic_4g_r1,before,oceananigans_nonhydrostatic,4,2048x512x512,4x1,10.0,1,0.35869,77.3589,77.3191,77.0941,77.9394,2.108549e-05,16014,COMPLETE
+after_oceananigans_nonhydrostatic_4g_r1,after,oceananigans_nonhydrostatic,4,2048x512x512,4x1,10.0,1,0.30199,58.998,58.9508,58.7353,59.6704,2.108549e-05,16014,COMPLETE
+after_anelastic_4g_r2,after,anelastic,4,2048x512x512,4x1,0.0025,2,0.30922,49.9377,47.1291,46.6823,121.9009,9.91244e-05,21958,COMPLETE
+before_anelastic_4g_r2,before,anelastic,4,2048x512x512,4x1,0.0025,2,0.36395,67.3339,65.4707,64.9558,100.7388,9.91244e-05,21958,COMPLETE
+after_oceananigans_nonhydrostatic_4g_r2,after,oceananigans_nonhydrostatic,4,2048x512x512,4x1,10.0,2,0.30169,58.9834,58.9746,58.7662,59.399,2.108549e-05,16014,COMPLETE
+before_oceananigans_nonhydrostatic_4g_r2,before,oceananigans_nonhydrostatic,4,2048x512x512,4x1,10.0,2,0.35694,77.2895,77.2674,77.0509,77.6656,2.108549e-05,16014,COMPLETE

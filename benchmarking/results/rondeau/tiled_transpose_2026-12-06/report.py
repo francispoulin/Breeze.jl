@@ -12,6 +12,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.transforms import blended_transform_factory
 
 RESULTS = Path(__file__).resolve().parent
 BEFORE_COLOR, AFTER_COLOR, COPY_COLOR = "#257de0", "#f47230", "#00b894"
@@ -122,7 +123,7 @@ def bar_label(axis, bar, text):
 
 
 def plot(kernel, rows):
-    figure, axes = plt.subplots(1, 3, figsize=(15, 4.2), gridspec_kw=dict(width_ratios=[0.9, 1.6, 1.6]))
+    figure, axes = plt.subplots(1, 3, figsize=(18, 4.4), gridspec_kw=dict(width_ratios=[0.9, 2.0, 2.0]))
     bar = dict(edgecolor="white", linewidth=2)  # 2 px surface gap between adjacent bars
 
     names = ["permutedims!", "batched_transpose!", "copyto!"]
@@ -133,13 +134,16 @@ def plot(kernel, rows):
     axes[0].set_xticks(range(3), ["permutedims!\n(before)", "batched_\ntranspose!\n(after)", "copyto!\n(no transpose)"])
     style(axes[0], "Transpose, one call\n(ComplexF32, 512³)", "ms")
 
-    labels = [f"{DYNAMICS_NAMES[row['dynamics']]}\n{row['gpus']} GPU{'s' if row['gpus'] > 1 else ''}" for row in rows]
+    # Bars grouped by model (rows are sorted by dynamics, then GPU count), with a gap between models;
+    # GPU counts label the ticks and each model's name sits once under its group.
+    models = list(dict.fromkeys(row["dynamics"] for row in rows))
+    positions = [index + 0.6 * models.index(row["dynamics"]) for index, row in enumerate(rows)]
+    labels = [f"{row['gpus']} GPU{'s' if row['gpus'] > 1 else ''}" for row in rows]
     width = 0.38
-    for axis, key, title in ((axes[1], "solve", "Pressure solve, one call\n(transposes: none on 1 GPU, 4 per rank on 2)"),
+    for axis, key, title in ((axes[1], "solve", "Pressure solve, one call\n(transposes: none on 1 GPU, 4 per rank on 2 and 4)"),
                              (axes[2], "step", "Time step\n(3 pressure solves)")):
         before = [row[f"before_{key}_ms"] for row in rows]
         after = [row[f"after_{key}_ms"] for row in rows]
-        positions = range(len(rows))
         before_bars = axis.bar([p - width / 2 for p in positions], before, width, color=BEFORE_COLOR,
                                label="Before: permutedims!", **bar)
         after_bars = axis.bar([p + width / 2 for p in positions], after, width, color=AFTER_COLOR,
@@ -148,18 +152,23 @@ def plot(kernel, rows):
             bar_label(axis, b, f"{value:.1f}")
         for b, value, row in zip(after_bars, after, rows):
             bar_label(axis, b, f"{value:.1f}\n{row[f'{key}_speedup']:.2f}×")
-        axis.set_xticks(list(positions), labels)
+        axis.set_xticks(positions, labels)
+        for model in models:
+            centre = mean([x for x, row in zip(positions, rows) if row["dynamics"] == model])
+            axis.text(centre, -0.10, DYNAMICS_NAMES[model], transform=blended_transform_factory(axis.transData, axis.transAxes),
+                      ha="center", va="top", color=PRIMARY_INK, fontsize=10)
         axis.set_ylim(0, 1.18 * max(before))
         style(axis, title, "ms")
     axes[1].legend(frameon=False, labelcolor=SECONDARY_INK, loc="upper left")
     figure.suptitle("Tiled y-pencil transpose in the pressure solver, A100-SXM4-40GB (Rondeau), Float32",
                     color=PRIMARY_INK, fontsize=12, x=0.01, ha="left")
     figure.tight_layout()
-    figure.savefig(RESULTS / "tiled_transpose_speedups.png", dpi=180, facecolor="white")
+    saving = dict(facecolor="white", bbox_inches="tight", pad_inches=0.15)  # keep the model names below the axes
+    figure.savefig(RESULTS / "tiled_transpose_speedups.png", dpi=180, **saving)
     # Reproducible SVG with no trailing whitespace (matplotlib leaves spaces at the ends of path lines)
     svg = RESULTS / "tiled_transpose_speedups.svg"
     with plt.rc_context({"svg.hashsalt": "breeze-tiled-transpose", "svg.fonttype": "none"}):
-        figure.savefig(svg, facecolor="white", metadata={"Date": None})
+        figure.savefig(svg, metadata={"Date": None}, **saving)
     svg.write_text("\n".join(line.rstrip() for line in svg.read_text().splitlines()).rstrip() + "\n")
 
 

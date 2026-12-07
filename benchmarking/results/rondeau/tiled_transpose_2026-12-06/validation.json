@@ -162,5 +162,97 @@
     "identical": 12,
     "problems": [],
     "state": "COMPLETE"
+  },
+  {
+    "name": "validate_anelastic_4g_400x72x32",
+    "devices": "0,1,2,3",
+    "started": "2026-12-07T15:55:06Z",
+    "wall_seconds": 285.1,
+    "returncode": 0,
+    "peak_memory_mib_per_rank": [
+      1642,
+      1642,
+      1634,
+      1628
+    ],
+    "foreign_processes": [],
+    "dynamics": "anelastic",
+    "gpus": 4,
+    "size": "400x72x32",
+    "steps": 3,
+    "transpose_methods": "tiled=/u/ajtse/Oceananigans-tiled-transpose/src/Solvers/batched_transpose.jl:93 permutedims=/u/ajtse/Breeze.jl/.runtime/tiled_transpose_2026-12-06/breeze/benchmarking/distributed/validate_tiled_transpose.jl:130",
+    "comparisons": 20,
+    "identical": 20,
+    "problems": [],
+    "state": "COMPLETE"
+  },
+  {
+    "name": "validate_anelastic_4g_2048x512x512",
+    "devices": "0,1,2,3",
+    "started": "2026-12-07T15:59:52Z",
+    "wall_seconds": 376.5,
+    "returncode": 0,
+    "peak_memory_mib_per_rank": [
+      26696,
+      26696,
+      26184,
+      25672
+    ],
+    "foreign_processes": [],
+    "dynamics": "anelastic",
+    "gpus": 4,
+    "size": "2048x512x512",
+    "steps": 3,
+    "transpose_methods": "tiled=/u/ajtse/Oceananigans-tiled-transpose/src/Solvers/batched_transpose.jl:93 permutedims=/u/ajtse/Breeze.jl/.runtime/tiled_transpose_2026-12-06/breeze/benchmarking/distributed/validate_tiled_transpose.jl:130",
+    "comparisons": 20,
+    "identical": 20,
+    "problems": [],
+    "state": "COMPLETE"
+  },
+  {
+    "name": "validate_oceananigans_nonhydrostatic_4g_400x72x32",
+    "devices": "0,1,2,3",
+    "started": "2026-12-07T16:06:09Z",
+    "wall_seconds": 150.7,
+    "returncode": 0,
+    "peak_memory_mib_per_rank": [
+      1612,
+      1610,
+      1610,
+      1610
+    ],
+    "foreign_processes": [],
+    "dynamics": "oceananigans_nonhydrostatic",
+    "gpus": 4,
+    "size": "400x72x32",
+    "steps": 3,
+    "transpose_methods": "tiled=/u/ajtse/Oceananigans-tiled-transpose/src/Solvers/batched_transpose.jl:93 permutedims=/u/ajtse/Breeze.jl/.runtime/tiled_transpose_2026-12-06/breeze/benchmarking/distributed/validate_tiled_transpose.jl:130",
+    "comparisons": 12,
+    "identical": 12,
+    "problems": [],
+    "state": "COMPLETE"
+  },
+  {
+    "name": "validate_oceananigans_nonhydrostatic_4g_2048x512x512",
+    "devices": "0,1,2,3",
+    "started": "2026-12-07T16:08:39Z",
+    "wall_seconds": 203.6,
+    "returncode": 0,
+    "peak_memory_mib_per_rank": [
+      19660,
+      19660,
+      19660,
+      19658
+    ],
+    "foreign_processes": [],
+    "dynamics": "oceananigans_nonhydrostatic",
+    "gpus": 4,
+    "size": "2048x512x512",
+    "steps": 3,
+    "transpose_methods": "tiled=/u/ajtse/Oceananigans-tiled-transpose/src/Solvers/batched_transpose.jl:93 permutedims=/u/ajtse/Breeze.jl/.runtime/tiled_transpose_2026-12-06/breeze/benchmarking/distributed/validate_tiled_transpose.jl:130",
+    "comparisons": 12,
+    "identical": 12,
+    "problems": [],
+    "state": "COMPLETE"
   }
 ]

@@ -7,15 +7,18 @@ Both versions run the same frozen Breeze checkout and differ only in Oceananigan
 - after: the tiled-transpose branch of our Oceananigans fork (batched_transpose!).
 
 Phase 1 runs validate_tiled_transpose.jl (after environment) for both models on 1 GPU (512³ and
-100×72×32) and 2 GPUs (1024×512×512 and 200×72×32, 2×1, NCCL), and stops unless every launch prints
-TILED_TRANSPOSE_VALIDATION_OK. Only the 2-GPU (distributed) solvers transpose: on one GPU both
-solvers batch the periodic x and y FFTs, so the 1-GPU launches check that nothing changed there.
-The 200×72×32 grid gives each rank 100×72×32 cells, which is not square and not a multiple of
-the 32×32 tile.
+100×72×32), 2 GPUs (1024×512×512 and 200×72×32, 2×1, NCCL) and 4 GPUs (2048×512×512 and
+400×72×32, 4×1, NCCL), and stops unless every launch prints TILED_TRANSPOSE_VALIDATION_OK. Only
+the distributed solvers transpose: on one GPU both solvers batch the periodic x and y FFTs, so the
+1-GPU launches check that nothing changed there. The small multi-GPU grids give each rank
+100×72×32 cells, which is not square and not a multiple of the 32×32 tile.
 
-Phase 2 runs distributed_cbl_benchmark.jl with --pressure_solves for both models on 1 GPU
-(512³, plain GPU()) and 2 GPUs (1024×512×512, 2×1, NCCL), two repetitions in alternating order,
-and samples nvidia-smi once a second for each rank's GPU memory.
+Phase 2 runs distributed_cbl_benchmark.jl with --pressure_solves for both models with 512³ cells
+per GPU on 1 GPU (plain GPU()), 2 GPUs (2×1, NCCL) and 4 GPUs (4×1, NCCL), two repetitions in
+alternating order, and samples nvidia-smi once a second for each rank's GPU memory.
+
+Launches already COMPLETE in validation.json or runs.json are skipped, so adding a layout and
+rerunning runs only the new launches (the 4-GPU ones ran on 2026-12-07, a day after the others).
 
 Writes validation.json, runs.json and measurements.csv here, launch logs to logs/, memory samples
 to memory_samples.csv. Live state: <runtime>/status.json.
@@ -44,14 +47,18 @@ DISTRIBUTED = BREEZE[1] / "benchmarking" / "distributed"
 
 DYNAMICS = ["anelastic", "oceananigans_nonhydrostatic"]
 # Δt of the earlier Rondeau campaigns: the anelastic CBL halves Δt with the domain resolution
-# (0.01 s at 512³, 0.005 s at 1024×512×512); the Oceananigans suite uses 10 s.
-TIME_STEPS_SECONDS = {("anelastic", 1): "0.01", ("anelastic", 2): "0.005",
-                      ("oceananigans_nonhydrostatic", 1): "10", ("oceananigans_nonhydrostatic", 2): "10"}
+# (0.01 s at 512³, 0.005 s at 1024×512×512, 0.0025 s at 2048×512×512); the Oceananigans suite
+# uses 10 s.
+TIME_STEPS_SECONDS = {("anelastic", 1): "0.01", ("anelastic", 2): "0.005", ("anelastic", 4): "0.0025",
+                      ("oceananigans_nonhydrostatic", 1): "10", ("oceananigans_nonhydrostatic", 2): "10",
+                      ("oceananigans_nonhydrostatic", 4): "10"}
 LAYOUTS = [
     dict(gpus=1, size="512x512x512", partition="1x1", devices="1"),
     dict(gpus=2, size="1024x512x512", partition="2x1", devices="1,2"),
+    dict(gpus=4, size="2048x512x512", partition="4x1", devices="0,1,2,3"),
 ]
-VALIDATION_SIZES = {1: ["100x72x32", "512x512x512"], 2: ["200x72x32", "1024x512x512"]}
+VALIDATION_SIZES = {1: ["100x72x32", "512x512x512"], 2: ["200x72x32", "1024x512x512"],
+                    4: ["400x72x32", "2048x512x512"]}
 VALIDATION_STEPS = 3
 REPETITIONS = 2
 WARMUP_STEPS = 10

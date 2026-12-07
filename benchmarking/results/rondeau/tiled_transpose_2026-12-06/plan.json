@@ -24,13 +24,21 @@
       "size": "1024x512x512",
       "partition": "2x1",
       "devices": "1,2"
+    },
+    {
+      "gpus": 4,
+      "size": "2048x512x512",
+      "partition": "4x1",
+      "devices": "0,1,2,3"
     }
   ],
   "time_steps": {
     "anelastic_1g": "0.01",
     "anelastic_2g": "0.005",
+    "anelastic_4g": "0.0025",
     "oceananigans_nonhydrostatic_1g": "10",
-    "oceananigans_nonhydrostatic_2g": "10"
+    "oceananigans_nonhydrostatic_2g": "10",
+    "oceananigans_nonhydrostatic_4g": "10"
   },
   "validation": {
     "sizes": {
@@ -41,6 +49,10 @@
       "2": [
         "200x72x32",
         "1024x512x512"
+      ],
+      "4": [
+        "400x72x32",
+        "2048x512x512"
       ]
     },
     "steps": 3,
@@ -52,7 +64,11 @@
       "validate_anelastic_2g_200x72x32",
       "validate_anelastic_2g_1024x512x512",
       "validate_oceananigans_nonhydrostatic_2g_200x72x32",
-      "validate_oceananigans_nonhydrostatic_2g_1024x512x512"
+      "validate_oceananigans_nonhydrostatic_2g_1024x512x512",
+      "validate_anelastic_4g_400x72x32",
+      "validate_anelastic_4g_2048x512x512",
+      "validate_oceananigans_nonhydrostatic_4g_400x72x32",
+      "validate_oceananigans_nonhydrostatic_4g_2048x512x512"
     ]
   },
   "repetitions": 2,
@@ -74,6 +90,10 @@
     "after_anelastic_2g_r1",
     "before_oceananigans_nonhydrostatic_2g_r1",
     "after_oceananigans_nonhydrostatic_2g_r1",
+    "before_anelastic_4g_r1",
+    "after_anelastic_4g_r1",
+    "before_oceananigans_nonhydrostatic_4g_r1",
+    "after_oceananigans_nonhydrostatic_4g_r1",
     "after_anelastic_1g_r2",
     "before_anelastic_1g_r2",
     "after_oceananigans_nonhydrostatic_1g_r2",
@@ -81,6 +101,10 @@
     "after_anelastic_2g_r2",
     "before_anelastic_2g_r2",
     "after_oceananigans_nonhydrostatic_2g_r2",
-    "before_oceananigans_nonhydrostatic_2g_r2"
+    "before_oceananigans_nonhydrostatic_2g_r2",
+    "after_anelastic_4g_r2",
+    "before_anelastic_4g_r2",
+    "after_oceananigans_nonhydrostatic_4g_r2",
+    "before_oceananigans_nonhydrostatic_4g_r2"
   ]
 }
