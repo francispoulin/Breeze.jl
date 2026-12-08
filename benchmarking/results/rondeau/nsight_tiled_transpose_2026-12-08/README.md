@@ -169,17 +169,34 @@ What the tables show:
   transpose kernel among them, and the totals agree within 0.3 ms.
 
 The NCCL rows need care. An NCCL kernel starts when its own rank launches it and finishes when
-both ranks have arrived, so its duration includes waiting for the other rank. In these profiled
-runs the host is the bottleneck: a step takes 0.76–1.11 s (the `RESULT` lines of
-[`logs/`](logs/)) against 0.21–0.39 s without Nsight, so the GPUs are idle more than half the
-time (the busiest, rank 0 of `after_nonhydrostatic_2g`, runs 3 × (88.1 + 80.5) = 506 ms of
-kernels in a 1105 ms step) and the ranks drift apart. In `after_nonhydrostatic_2g`, rank 0's NCCL time rises from
-17.8 to 80.5 ms per stage. All of it is one kernel, `ncclDevKernel_SendRecv` in
-`compute_pressure_correction! › fill_halo_regions!`, which takes 1.84 ms before and 64.35 ms after
-on rank 0, and 1.01 and 0.83 ms on rank 1 ([`kernels_per_stage.csv`](kernels_per_stage.csv)).
-That kernel is a halo exchange outside the pressure solve, which the change does not touch. This
-is why the claim uses non-NCCL kernel times from the captures, and wall times only from the runs
-without Nsight in section 5.
+both ranks have arrived, so its duration includes waiting for the other rank. Each rank's Nsight
+starts recording when that rank calls `cudaProfilerStart`, and the two ranks do not start
+together. The rank that starts first reaches its first halo exchange about 40 ms into the capture
+and waits there until the other rank begins (the "Capture windows" table at the end of
+[`solve_kernels_before_after.md`](solve_kernels_before_after.md), read from the SQLite exports):
+
+| Capture | Second rank starts recording | First rank's longest NCCL kernel | Second rank's longest NCCL kernel |
+|---|---|---|---|
+| `before_anelastic_2g` | 58.8 ms after the first | 65.0 ms, at 52.4 ms | 7.7 ms |
+| `after_anelastic_2g` | 23.6 ms after the first | 24.6 ms, at 25.9 ms | 7.7 ms |
+| `before_nonhydrostatic_2g` | 27.6 ms after the first | 22.1 ms, at 43.2 ms | 7.6 ms |
+| `after_nonhydrostatic_2g` | **1887.0 ms** after the first | **1879.9 ms**, at 40.9 ms | 7.7 ms |
+
+- In `after_nonhydrostatic_2g`, rank 0 sits in one `ncclDevKernel_SendRecv` from 40.9 to
+  1920.8 ms; rank 1's first kernel runs at 1915.4 ms. Both ranks' last kernels end at 5199.5
+  and 5199.9 ms.
+- That kernel is the halo exchange in `compute_pressure_correction! › fill_halo_regions!`, outside
+  the pressure solve. The tables average over the 30 captured stages, so the one wait shows up as
+  1879.9 / 30 = 62.7 ms per stage: rank 0's NCCL row goes from 17.8 to 80.5 ms, and that
+  exchange from 1.84 to 64.35 ms ([`kernels_per_stage.csv`](kernels_per_stage.csv)).
+- The same start-up waits account for most of the small NCCL differences in the anelastic table:
+  65.0 / 30 = 2.2 ms per stage on rank 0 before, and 24.6 / 30 = 0.8 ms per stage on rank 1 after.
+- Apart from that first wait, the captures run at the speed of the runs without Nsight: 214–217 ms
+  per step on 1 GPU (211.5–212.4 ms without Nsight), and 328 ms on rank 1 of
+  `after_nonhydrostatic_2g` (324.4 ms without Nsight).
+
+This is why the claim uses non-NCCL kernel times from the captures, and wall times only from the
+runs without Nsight in section 5.
 
 To check the swap with Nsight's own tool, without our scripts:
 
@@ -314,9 +331,12 @@ Poisson tests above cover them.
 
 - Only Rondeau A100s, Float32, 512³ cells per GPU, 2×1 and 4×1 partitions. The H100 clusters and
   other partitions (such as 2×2, where x and y are both split) have not been run with the change.
-- Wall-clock time per step in the Nsight runs is inflated by the NVTX instrumentation (for
-  example 0.836 s instead of 0.212 s on 1 GPU). Only the GPU kernel durations from those
-  captures are used here. The timings in section 5 come from runs without Nsight.
+- The `RESULT` lines of the Nsight runs report 0.76–1.11 s per step, against 0.21–0.39 s without
+  Nsight. The benchmark starts its timer before `CUDA.@profile` and stops it after
+  ([`distributed_cbl_benchmark.jl`](../../../distributed/distributed_cbl_benchmark.jl), lines
+  186–199), so that time includes Nsight starting and stopping its recording. Only the GPU kernel
+  durations from the captures are used here. The timings in section 5 come from runs without
+  Nsight.
 - The change is on our fork only, not yet proposed to Oceananigans.
 
 ## Report files
@@ -355,6 +375,6 @@ scp -r ajtse@rondeau.math.private.uwaterloo.ca:/u/ajtse/Breeze.jl/.runtime/nsigh
 | `captures.json` | Report and SQLite paths with SHA-256 of each report |
 | `kernels_per_stage.md`, `.csv` | Every kernel per RK3 stage and call site, all eight captures |
 | `solve_kernels_before_after.md`, `.csv` | The section 2 table |
-| `compare_solve_kernels.py` | Writes `captures.json`, runs `kernel_stage_table.py`, writes the section 2 table |
+| `compare_solve_kernels.py` | Writes `captures.json`, runs `kernel_stage_table.py`, writes the section 2 tables and the capture windows |
 | `cufft_passes.jl`, `logs/cufft_passes.log` | Section 3: each kernel of the y-FFT on its own |
 | `recompute_timing_from_logs.sh` | Section 5: timing tables from the raw logs, with `grep` and `awk` |

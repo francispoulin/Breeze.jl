@@ -3,7 +3,7 @@
 GPU milliseconds per RK3 stage (one pressure solve per stage), mean over the 30 captured
 stages. Kernel rows are the slowest rank. The last rows add up every kernel of the whole
 stage on each rank, split into NCCL and other kernels. An NCCL kernel runs until the other
-rank joins, so its time includes waiting for that rank's host, which NVTX slows down.
+rank joins, so its time includes waiting for that rank; see "Capture windows" at the end.
 Before: Oceananigans 0.117.2. After: Oceananigans 911dc7c (tiled-transpose branch).
 Same Breeze checkout (edda626), arguments and GPUs.
 Written by compare_solve_kernels.py from kernels_per_stage.csv.
@@ -85,3 +85,25 @@ Written by compare_solve_kernels.py from kernels_per_stage.csv.
 | NCCL kernels in the whole stage, rank 0 | | | 17.819 | 80.479 | +62.660 |
 | Non-NCCL kernels in the whole stage, rank 1 | | | 106.813 | 89.199 | -17.614 |
 | NCCL kernels in the whole stage, rank 1 | | | 21.932 | 22.542 | +0.610 |
+
+## Capture windows
+
+Times in ms from the moment rank 0 started recording (`TARGET_INFO_SESSION_START_TIME`
+plus kernel timestamps; the ranks run on one node, so their clocks agree, as the equal
+last-kernel times show). "ms per step" is first-to-last-kernel span over the 10
+captured steps.
+
+| Capture | Rank | Recording starts | First kernel | Last kernel ends | ms per step | Longest NCCL kernel ms | It starts at |
+|---|---|---|---|---|---|---|---|
+| `before_anelastic_1g` | 0 | 0.0 | 53.1 | 2200.1 | 214.7 | no NCCL (1 GPU) |  |
+| `after_anelastic_1g` | 0 | 0.0 | 33.8 | 2172.2 | 213.8 | no NCCL (1 GPU) |  |
+| `before_anelastic_2g` | 0 | 0.0 | 31.8 | 4047.7 | 401.6 | 65.01 | 52.4 |
+| `before_anelastic_2g` | 1 | 58.8 | 96.5 | 4047.7 | 395.1 | 7.67 | 1469.1 |
+| `after_anelastic_2g` | 0 | 0.0 | 32.3 | 3568.0 | 353.6 | 7.72 | 2373.6 |
+| `after_anelastic_2g` | 1 | -23.6 | 7.9 | 3568.0 | 356.0 | 24.61 | 25.9 |
+| `before_nonhydrostatic_1g` | 0 | 0.0 | 31.6 | 2200.0 | 216.8 | no NCCL (1 GPU) |  |
+| `after_nonhydrostatic_1g` | 0 | 0.0 | 27.7 | 2201.0 | 217.3 | no NCCL (1 GPU) |  |
+| `before_nonhydrostatic_2g` | 0 | 0.0 | 38.1 | 3874.3 | 383.6 | 22.13 | 43.2 |
+| `before_nonhydrostatic_2g` | 1 | 27.6 | 60.1 | 3874.7 | 381.5 | 7.61 | 601.2 |
+| `after_nonhydrostatic_2g` | 0 | 0.0 | 35.7 | 5199.5 | 516.4 | 1879.88 | 40.9 |
+| `after_nonhydrostatic_2g` | 1 | 1887.0 | 1915.4 | 5199.9 | 328.4 | 7.73 | 2522.1 |
