@@ -59,7 +59,9 @@ its full SM clock (50 at 512³ on an A100). Results:
 [`../results/rondeau/permutedims_512_cubed_2026-12-02`](../results/rondeau/permutedims_512_cubed_2026-12-02/README.md)
 (`permutedims!` only) and
 [`../results/rondeau/tiled_transpose_2026-12-06`](../results/rondeau/tiled_transpose_2026-12-06/README.md)
-(all three, and the tiled transpose in the pressure solver).
+(all three, and the tiled transpose in the pressure solver). The step-by-step evidence for that
+change, with Nsight captures before and after and commands to check each number, is in
+[`../results/rondeau/nsight_tiled_transpose_2026-12-08`](../results/rondeau/nsight_tiled_transpose_2026-12-08/README.md).
 
 `validate_tiled_transpose.jl --case=anelastic|oceananigans_nonhydrostatic --size=NxxNyxNz` checks,
 with that branch, that the tiled transpose leaves pressure solves and time steps bit-for-bit

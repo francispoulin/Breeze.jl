@@ -1,0 +1,18 @@
+GPU: NVIDIA A100-SXM4-40GB, array 512^3 ComplexF32, 20 calls each
+
+2D (x, y): single-GPU solver, (Periodic, Periodic, Bounded)
+    void regular_fft                 launches per call  1   ms per call 1.578
+    void vector_fft                  launches per call  1   ms per call 1.58
+    total GPU ms per call 3.158
+1D along dimension 1: distributed solver's x- and y-FFTs
+    void vector_fft                  launches per call  1   ms per call 1.581
+    total GPU ms per call 1.581
+permutedims!(B, A, (2, 1, 3)): the distributed solver's transpose (Oceananigans 0.117.2)
+    gpu_permutedims_kernel_          launches per call  1   ms per call 6.115
+    total GPU ms per call 6.115
+batched_transpose!(B, A): the tiled transpose (tiled-transpose branch)
+    gpu__batched_transpose_          launches per call  1   ms per call 1.537
+    total GPU ms per call 1.537
+copyto!(B, A): one read and one write of the array, for reference
+    [copy device to device memory]   launches per call  1   ms per call 1.556
+    total GPU ms per call 1.556

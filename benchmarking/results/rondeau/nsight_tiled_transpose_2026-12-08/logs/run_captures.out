@@ -1,0 +1,14 @@
+SKIP before_anelastic_1g (done)
+SKIP after_anelastic_1g (done)
+START before_anelastic_2g 2026-12-08T18:44:37Z GPUs 1,2
+DONE  before_anelastic_2g 2026-12-08T18:49:42Z
+START after_anelastic_2g 2026-12-08T18:49:42Z GPUs 1,2
+DONE  after_anelastic_2g 2026-12-08T18:55:01Z
+START before_nonhydrostatic_1g 2026-12-08T18:55:01Z GPUs 1
+DONE  before_nonhydrostatic_1g 2026-12-08T18:57:24Z
+START after_nonhydrostatic_1g 2026-12-08T18:57:24Z GPUs 1
+DONE  after_nonhydrostatic_1g 2026-12-08T18:59:38Z
+START before_nonhydrostatic_2g 2026-12-08T18:59:39Z GPUs 1,2
+DONE  before_nonhydrostatic_2g 2026-12-08T19:02:34Z
+START after_nonhydrostatic_2g 2026-12-08T19:02:34Z GPUs 1,2
+DONE  after_nonhydrostatic_2g 2026-12-08T19:05:36Z

@@ -1,0 +1,130 @@
+[
+ {
+  "case": "before_anelastic_1g",
+  "state": "COMPLETE",
+  "steps": 10,
+  "profiles": [
+   {
+    "rank": 0,
+    "report": "/u/ajtse/Breeze.jl/.runtime/nsight_tiled_transpose_2026-12-08/raw/before_anelastic_1g/rank_0/profile.nsys-rep",
+    "sqlite": "/u/ajtse/Breeze.jl/.runtime/nsight_tiled_transpose_2026-12-08/raw/before_anelastic_1g/rank_0/profile.sqlite",
+    "sha256": "c5ac040500ef71b3db2981d142a11f0267c9df468c976ca79adb23b025714d5b"
+   }
+  ]
+ },
+ {
+  "case": "after_anelastic_1g",
+  "state": "COMPLETE",
+  "steps": 10,
+  "profiles": [
+   {
+    "rank": 0,
+    "report": "/u/ajtse/Breeze.jl/.runtime/nsight_tiled_transpose_2026-12-08/raw/after_anelastic_1g/rank_0/profile.nsys-rep",
+    "sqlite": "/u/ajtse/Breeze.jl/.runtime/nsight_tiled_transpose_2026-12-08/raw/after_anelastic_1g/rank_0/profile.sqlite",
+    "sha256": "ec2f0158630942e4ed84cd0b1a82e89433d211eb8e9b38a8e51f4981fc8a839c"
+   }
+  ]
+ },
+ {
+  "case": "before_anelastic_2g",
+  "state": "COMPLETE",
+  "steps": 10,
+  "profiles": [
+   {
+    "rank": 0,
+    "report": "/u/ajtse/Breeze.jl/.runtime/nsight_tiled_transpose_2026-12-08/raw/before_anelastic_2g/rank_0/profile.nsys-rep",
+    "sqlite": "/u/ajtse/Breeze.jl/.runtime/nsight_tiled_transpose_2026-12-08/raw/before_anelastic_2g/rank_0/profile.sqlite",
+    "sha256": "6fe16f2604da1c5c022b272872311ef6d1a9d8ef261a7810e2d7f73418ec14e8"
+   },
+   {
+    "rank": 1,
+    "report": "/u/ajtse/Breeze.jl/.runtime/nsight_tiled_transpose_2026-12-08/raw/before_anelastic_2g/rank_1/profile.nsys-rep",
+    "sqlite": "/u/ajtse/Breeze.jl/.runtime/nsight_tiled_transpose_2026-12-08/raw/before_anelastic_2g/rank_1/profile.sqlite",
+    "sha256": "991316c22da6c8efd24740c2646d005e24c8bd675315ba43c0b88c77848c42b5"
+   }
+  ]
+ },
+ {
+  "case": "after_anelastic_2g",
+  "state": "COMPLETE",
+  "steps": 10,
+  "profiles": [
+   {
+    "rank": 0,
+    "report": "/u/ajtse/Breeze.jl/.runtime/nsight_tiled_transpose_2026-12-08/raw/after_anelastic_2g/rank_0/profile.nsys-rep",
+    "sqlite": "/u/ajtse/Breeze.jl/.runtime/nsight_tiled_transpose_2026-12-08/raw/after_anelastic_2g/rank_0/profile.sqlite",
+    "sha256": "3b288c0324417937d253ec491fd40e5c0d27295c385797a706fb7933ea41e25a"
+   },
+   {
+    "rank": 1,
+    "report": "/u/ajtse/Breeze.jl/.runtime/nsight_tiled_transpose_2026-12-08/raw/after_anelastic_2g/rank_1/profile.nsys-rep",
+    "sqlite": "/u/ajtse/Breeze.jl/.runtime/nsight_tiled_transpose_2026-12-08/raw/after_anelastic_2g/rank_1/profile.sqlite",
+    "sha256": "4ab61ba493c95415551366d4ad50553a77d43a5856c84f1df7f75c99c3aaeee6"
+   }
+  ]
+ },
+ {
+  "case": "before_nonhydrostatic_1g",
+  "state": "COMPLETE",
+  "steps": 10,
+  "profiles": [
+   {
+    "rank": 0,
+    "report": "/u/ajtse/Breeze.jl/.runtime/nsight_tiled_transpose_2026-12-08/raw/before_nonhydrostatic_1g/rank_0/profile.nsys-rep",
+    "sqlite": "/u/ajtse/Breeze.jl/.runtime/nsight_tiled_transpose_2026-12-08/raw/before_nonhydrostatic_1g/rank_0/profile.sqlite",
+    "sha256": "05698efd159c63d0f53947b5b8d4b3863b3837675a1ae7e53227e0e0691d56eb"
+   }
+  ]
+ },
+ {
+  "case": "after_nonhydrostatic_1g",
+  "state": "COMPLETE",
+  "steps": 10,
+  "profiles": [
+   {
+    "rank": 0,
+    "report": "/u/ajtse/Breeze.jl/.runtime/nsight_tiled_transpose_2026-12-08/raw/after_nonhydrostatic_1g/rank_0/profile.nsys-rep",
+    "sqlite": "/u/ajtse/Breeze.jl/.runtime/nsight_tiled_transpose_2026-12-08/raw/after_nonhydrostatic_1g/rank_0/profile.sqlite",
+    "sha256": "ddbbafeb015e8039d2f2b8f6c046c42d82e7859f0644da9999ac72dfd4f8d096"
+   }
+  ]
+ },
+ {
+  "case": "before_nonhydrostatic_2g",
+  "state": "COMPLETE",
+  "steps": 10,
+  "profiles": [
+   {
+    "rank": 0,
+    "report": "/u/ajtse/Breeze.jl/.runtime/nsight_tiled_transpose_2026-12-08/raw/before_nonhydrostatic_2g/rank_0/profile.nsys-rep",
+    "sqlite": "/u/ajtse/Breeze.jl/.runtime/nsight_tiled_transpose_2026-12-08/raw/before_nonhydrostatic_2g/rank_0/profile.sqlite",
+    "sha256": "c52e0bffb15de716e5f248e480c083691e6f42e3a0904d0f29cf50e893a0bedd"
+   },
+   {
+    "rank": 1,
+    "report": "/u/ajtse/Breeze.jl/.runtime/nsight_tiled_transpose_2026-12-08/raw/before_nonhydrostatic_2g/rank_1/profile.nsys-rep",
+    "sqlite": "/u/ajtse/Breeze.jl/.runtime/nsight_tiled_transpose_2026-12-08/raw/before_nonhydrostatic_2g/rank_1/profile.sqlite",
+    "sha256": "d97ac98e6316e17e2f1d3ede2bc1f6a17d1c74d2dbaff2a5034fff8d10abbff5"
+   }
+  ]
+ },
+ {
+  "case": "after_nonhydrostatic_2g",
+  "state": "COMPLETE",
+  "steps": 10,
+  "profiles": [
+   {
+    "rank": 0,
+    "report": "/u/ajtse/Breeze.jl/.runtime/nsight_tiled_transpose_2026-12-08/raw/after_nonhydrostatic_2g/rank_0/profile.nsys-rep",
+    "sqlite": "/u/ajtse/Breeze.jl/.runtime/nsight_tiled_transpose_2026-12-08/raw/after_nonhydrostatic_2g/rank_0/profile.sqlite",
+    "sha256": "ded7b4463cf83e212764c7643efbe3050b087ac21aacacf35433e185b24b36a8"
+   },
+   {
+    "rank": 1,
+    "report": "/u/ajtse/Breeze.jl/.runtime/nsight_tiled_transpose_2026-12-08/raw/after_nonhydrostatic_2g/rank_1/profile.nsys-rep",
+    "sqlite": "/u/ajtse/Breeze.jl/.runtime/nsight_tiled_transpose_2026-12-08/raw/after_nonhydrostatic_2g/rank_1/profile.sqlite",
+    "sha256": "034e33703c8a5c494505f28d358ccfc4c582e2e2255ccb30ccfdfa551fe1ed13"
+   }
+  ]
+ }
+]

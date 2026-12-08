@@ -19,14 +19,16 @@ Float32, 512³ cells per GPU, A100-SXM4-40GB. "Before" is Oceananigans 0.117.2 (
 | Time step | Anelastic, 4 GPUs | 364.4 | 309.1 | 55.3 | **1.18×** |
 | Time step | Nonhydrostatic, 2 GPUs | 380.2 | 324.4 | 55.7 | **1.17×** |
 | Time step | Nonhydrostatic, 4 GPUs | 357.8 | 301.8 | 56.0 | **1.19×** |
-| Pressure solve, time step | Both models, 1 GPU | | | 0 | 1.00× (no transposes) |
+| Pressure solve, time step | Both models, 1 GPU | | | 0 | 1.00× (no separate transpose kernel) |
 
 - The savings are what the kernel predicts, on 2 and on 4 GPUs: 4 transposes per solve ×
   4.63 ms = 18.5 ms, and 3 solves per RK3 step make 55.5 ms. Each rank holds 512³ cells and
   transposes the same 512³ arrays whatever the GPU count, so the saving per step does not grow
   or shrink with the GPU count.
-- On one GPU nothing changes, because neither single-GPU solver transposes for this grid
-  ([section 3](#3-pressure-solves-and-time-steps)).
+- On one GPU nothing changes. For this grid the single-GPU solvers move the data for the
+  y-direction inside cuFFT's 2D (x, y) FFT, in its `regular_fft` kernel, and launch no separate
+  transpose kernel, so the changed code never runs
+  ([Where the solver transposes](#where-the-solver-transposes); Nsight check in [../nsight_tiled_transpose_2026-12-08](../nsight_tiled_transpose_2026-12-08/README.md)).
 - Weak-scaling efficiency (1-GPU step time / N-GPU step time) rises from 54% to 63% at 2 GPUs
   and from 58% to 68% at 4 GPUs (anelastic), and from 56% to 65% and from 59% to 70%
   (nonhydrostatic).
@@ -61,7 +63,8 @@ one commit on top of the v0.117.2 tag (`52ff8e746`, the same tree as the registr
 - `test/poisson_solvers/batched_transpose.jl`: compares `batched_transpose!` with Base's
   `permutedims` for sizes below, at and above the tile, in four element types.
 
-Nothing changes on CPUs, whose transforms never transpose.
+Nothing changes on CPUs: only GPU (and Reactant) y-transforms take the transposed path
+(`FFTBasedDCTArchitecture = Union{GPU, ReactantState}`).
 
 ### Where the solver transposes
 
@@ -74,7 +77,11 @@ Oceananigans transposes only for a GPU transform along y alone (`DiscreteTransfo
   for the backward one.
 - On one GPU, `plan_transforms` batches two adjacent periodic dimensions into one cuFFT plan. For
   the CBL's (Periodic, Periodic, Bounded) grid, both single-GPU solvers transform x and y together
-  and never transpose. Every topology other than (P, P, P), (P, P, B) and (B, P, P), such as
+  in one 2D cuFFT plan and never call `permutedims!` or `batched_transpose!`. The y-direction data
+  movement still happens, inside cuFFT: the 2D plan runs a `vector_fft` kernel (the contiguous
+  x pass, the same kernel and time as a dimension-1 FFT) and a `regular_fft` kernel (the strided y
+  pass), 1.58 ms each on a 512³ ComplexF32 array, about one array copy ([../nsight_tiled_transpose_2026-12-08](../nsight_tiled_transpose_2026-12-08/README.md)).
+  The wording here said "never transpose" until 2026-12-08. Every topology other than (P, P, P), (P, P, B) and (B, P, P), such as
   (Periodic, Bounded, Bounded), transforms one dimension at a time and transposes on one GPU too.
   The Oceananigans Poisson tests below cover these topologies.
 
@@ -166,7 +173,7 @@ redefinition (`batched_transpose.jl:93`, then `validate_tiled_transpose.jl:130`)
 - The 2- and 4-GPU launches are the real test, since only the distributed solvers transpose.
   The 200×72×32 and 400×72×32 grids give each rank 100×72×32 cells, which is not square and not
   a multiple of the 32-cell tile, so partial tiles are exercised. The 1-GPU launches only confirm that nothing
-  changed where the solver does not transpose.
+  changed where the solver makes no separate transpose.
 - [validation.json](validation.json) has one entry per launch; the `COMPARE` lines are in
   [logs/](logs/).
 
@@ -226,8 +233,8 @@ Time step (100 timed steps per run, after 10 warm-up steps):
   saving is 18.39 ms (65.53 → 47.14 ms).
 - The 4-GPU runs are faster than the 2-GPU runs in both versions (364.4 vs 390.9 ms per
   anelastic step before the change). This study does not look into why.
-- **1 GPU**: no change, within the run-to-run spread. The single-GPU solvers never transpose for
-  this grid ([Where the solver transposes](#where-the-solver-transposes)). The 0.13 ms in the
+- **1 GPU**: no change, within the run-to-run spread. The single-GPU solvers launch no separate
+  transpose kernel for this grid ([Where the solver transposes](#where-the-solver-transposes)). The 0.13 ms in the
   nonhydrostatic solve comes from the second "before" run: its mean is 0.24 ms above its median,
   and its slowest solve took 38.7 ms. The mean medians of the two versions differ by less than
   0.01 ms.
