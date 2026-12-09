@@ -26,12 +26,14 @@ comparable with the H100 clusters.
 
 Repository: <https://github.com/AndiJingzhiTse/Oceananigans.jl>, branch `tiled-transpose`, commit
 [`911dc7c`](https://github.com/AndiJingzhiTse/Oceananigans.jl/commit/911dc7cc86118076b177f4df609190c4cf699844).
-It is one commit on top of the v0.117.2 release tag (`52ff8e746`). It changes three files:
+It is one commit on top of the v0.117.2 release tag (`52ff8e746`), 140 lines added and 8 changed,
+in four files:
 
-- `src/Solvers/batched_transpose.jl` (new): the kernel `_batched_transpose!` and
+- `src/Solvers/batched_transpose.jl` (new, 100 lines): the kernel `_batched_transpose!` and
   `permute_dimensions!`, which picks it for the `(2, 1, 3)` permutation on a GPU.
-- `src/Solvers/discrete_transforms.jl`: the call site, below.
-- `test/poisson_solvers/batched_transpose.jl` (new): compares with Base's `permutedims`.
+- `src/Solvers/discrete_transforms.jl` (8 lines): the call site, below.
+- `src/Solvers/Solvers.jl` (1 line): `include("batched_transpose.jl")`.
+- `test/poisson_solvers/batched_transpose.jl` (new, 31 lines): compares with Base's `permutedims`.
 
 The whole change to the solver is in `apply_transform!`, which runs before and after every GPU
 y-FFT:
@@ -50,8 +52,9 @@ y-FFT:
      else
 ```
 
-The `else` branch for non-square slices gets the same two-line change, and `apply_transform!`
-gains the `arch` argument. `permute_dimensions!` calls `batched_transpose!` on a `GPU` for
+The `else` branch for non-square slices gets the same two-line change. The other four changed
+lines pass `arch` through: the two `DiscreteTransform` call sites now call
+`apply_transform!(…, architecture(transform))`, and both `apply_transform!` methods take it. `permute_dimensions!` calls `batched_transpose!` on a `GPU` for
 `(2, 1, 3)`, and `permutedims!` everywhere else.
 
 The kernel works the way the classic CUDA transpose does. Each workgroup of 32×8 threads:
