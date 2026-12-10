@@ -35,6 +35,19 @@ Float32, 512³ cells per GPU, A100-SXM4-40GB. "Before" is Oceananigans 0.117.2 (
 
 ![Transpose, pressure solve and time step, before and after](tiled_transpose_speedups.png)
 
+![Time step split into pressure solves and the rest, weak-scaling efficiency, and the saving per solve of each run](tiled_transpose_breakdown.png)
+
+- Left: the rest of the time step (step time minus 3 × the pressure solve, which was timed
+  separately) is the same before and after, within 1 ms: 161, 173 and 161 → 160 ms (anelastic) and
+  114, 126 and 126 → 125 ms (nonhydrostatic) on 1, 2 and 4 GPUs. All of the saving is in the
+  pressure solve.
+- Middle: weak-scaling efficiency, from the step times above.
+- Right: each dot is one run's saving per solve (before minus after of the same repetition), and the
+  dashed line is the prediction, 4 transposes × 4.63 ms. The two anelastic 4-GPU runs save 19.3
+  and 17.4 ms because a few of their solves were slow (up to 121 ms, against a median of 65.5 ms);
+  the medians save 18.4 ms.
+- Both figures and the tables are written by `python3 report.py`.
+
 ## What changed
 
 `gpu_permutedims_kernel_` is the slowest kernel in the 2-GPU nonhydrostatic and anelastic Nsight
