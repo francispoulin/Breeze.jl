@@ -1,0 +1,65 @@
+{
+  "breeze": "edda626ad683ac4a1cb32934449dcec4a2c7b50b",
+  "oceananigans": "0.117.2",
+  "environment": "/u/ajtse/Breeze.jl/.runtime/tiled_transpose_2026-12-06/environment_before",
+  "julia": "/u/ajtse/.local/opt/julia-1.12.7/bin/julia",
+  "one_gpu_distributed": true,
+  "layouts": [
+    {
+      "gpus": 1,
+      "size": "512x512x512",
+      "partition": "1x1",
+      "devices": "0"
+    },
+    {
+      "gpus": 2,
+      "size": "1024x512x512",
+      "partition": "2x1",
+      "devices": "0,3"
+    },
+    {
+      "gpus": 4,
+      "size": "2048x512x512",
+      "partition": "4x1",
+      "devices": "0,1,2,3"
+    }
+  ],
+  "time_steps": {
+    "anelastic_1g": "0.01",
+    "anelastic_2g": "0.005",
+    "anelastic_4g": "0.0025",
+    "oceananigans_nonhydrostatic_1g": "10",
+    "oceananigans_nonhydrostatic_2g": "10",
+    "oceananigans_nonhydrostatic_4g": "10"
+  },
+  "repetitions": 3,
+  "common_arguments": [
+    "--float_type=Float32",
+    "--simplified=false",
+    "--random_perturbation=false",
+    "--comm=NCCL",
+    "--warmup_steps=10",
+    "--time_steps=100",
+    "--pressure_solves=50"
+  ],
+  "order": [
+    "before_anelastic_1g_r1",
+    "before_oceananigans_nonhydrostatic_1g_r1",
+    "before_anelastic_2g_r1",
+    "before_oceananigans_nonhydrostatic_2g_r1",
+    "before_oceananigans_nonhydrostatic_1g_r2",
+    "before_anelastic_1g_r2",
+    "before_oceananigans_nonhydrostatic_2g_r2",
+    "before_anelastic_2g_r2",
+    "before_anelastic_1g_r3",
+    "before_oceananigans_nonhydrostatic_1g_r3",
+    "before_anelastic_2g_r3",
+    "before_oceananigans_nonhydrostatic_2g_r3",
+    "before_anelastic_4g_r1",
+    "before_oceananigans_nonhydrostatic_4g_r1",
+    "before_oceananigans_nonhydrostatic_4g_r2",
+    "before_anelastic_4g_r2",
+    "before_anelastic_4g_r3",
+    "before_oceananigans_nonhydrostatic_4g_r3"
+  ]
+}

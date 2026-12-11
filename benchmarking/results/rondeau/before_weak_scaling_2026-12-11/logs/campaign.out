@@ -1,0 +1,12 @@
+2026-12-11T16:45:24Z before_anelastic_1g_r1: COMPLETE GPUs 0 s/step=0.30414 pressure={'mean_ms': 46.694, 'median_ms': 46.6542, 'min_ms': 46.4477, 'max_ms': 47.3847}
+2026-12-11T16:48:30Z before_oceananigans_nonhydrostatic_1g_r1: COMPLETE GPUs 0 s/step=0.291 pressure={'mean_ms': 58.8743, 'median_ms': 58.8583, 'min_ms': 58.8122, 'max_ms': 58.9832}
+2026-12-11T16:54:10Z before_anelastic_2g_r1: COMPLETE GPUs 0,3 s/step=0.38992 pressure={'mean_ms': 73.0145, 'median_ms': 72.6617, 'min_ms': 72.2036, 'max_ms': 75.9214}
+2026-12-11T16:57:32Z before_oceananigans_nonhydrostatic_2g_r1: COMPLETE GPUs 0,3 s/step=0.37889 pressure={'mean_ms': 84.525, 'median_ms': 84.5053, 'min_ms': 84.2913, 'max_ms': 84.8082}
+2026-12-11T17:00:19Z before_oceananigans_nonhydrostatic_1g_r2: COMPLETE GPUs 0 s/step=0.29099 pressure={'mean_ms': 58.9413, 'median_ms': 58.9356, 'min_ms': 58.8334, 'max_ms': 59.1169}
+2026-12-11T17:04:56Z before_anelastic_1g_r2: COMPLETE GPUs 0 s/step=0.30223 pressure={'mean_ms': 46.7305, 'median_ms': 46.6534, 'min_ms': 46.4464, 'max_ms': 47.5321}
+2026-12-11T17:08:17Z before_oceananigans_nonhydrostatic_2g_r2: COMPLETE GPUs 0,3 s/step=0.37894 pressure={'mean_ms': 84.5823, 'median_ms': 84.5516, 'min_ms': 84.3747, 'max_ms': 84.9749}
+2026-12-11T17:13:52Z before_anelastic_2g_r2: COMPLETE GPUs 0,3 s/step=0.39275 pressure={'mean_ms': 72.5523, 'median_ms': 72.4931, 'min_ms': 72.0999, 'max_ms': 73.5877}
+2026-12-11T17:18:27Z before_anelastic_1g_r3: COMPLETE GPUs 0 s/step=0.30282 pressure={'mean_ms': 46.7548, 'median_ms': 46.7194, 'min_ms': 46.482, 'max_ms': 47.0392}
+2026-12-11T17:21:32Z before_oceananigans_nonhydrostatic_1g_r3: COMPLETE GPUs 0 s/step=0.29097 pressure={'mean_ms': 59.0624, 'median_ms': 59.0529, 'min_ms': 58.8722, 'max_ms': 59.3588}
+2026-12-11T17:27:03Z before_anelastic_2g_r3: COMPLETE GPUs 0,3 s/step=0.38987 pressure={'mean_ms': 72.6008, 'median_ms': 72.524, 'min_ms': 72.1521, 'max_ms': 74.0069}
+2026-12-11T17:30:27Z before_oceananigans_nonhydrostatic_2g_r3: COMPLETE GPUs 0,3 s/step=0.37919 pressure={'mean_ms': 84.6015, 'median_ms': 84.5682, 'min_ms': 84.2973, 'max_ms': 85.8739}

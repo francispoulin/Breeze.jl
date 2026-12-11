@@ -1,0 +1,13 @@
+name,version,dynamics,gpus,size,partition,time_step,repetition,seconds_per_step,pressure_solve_mean_ms,pressure_solve_median_ms,pressure_solve_min_ms,pressure_solve_max_ms,max_abs_w,peak_memory_mib_max_rank,state
+before_anelastic_1g_r1,before,anelastic,1,512x512x512,1x1,0.01,1,0.30414,46.694,46.6542,46.4477,47.3847,0.0003553346,17064,COMPLETE
+before_oceananigans_nonhydrostatic_1g_r1,before,oceananigans_nonhydrostatic,1,512x512x512,1x1,10.0,1,0.291,58.8743,58.8583,58.8122,58.9832,2.108313e-05,11516,COMPLETE
+before_anelastic_2g_r1,before,anelastic,2,1024x512x512,2x1,0.005,1,0.38992,73.0145,72.6617,72.2036,75.9214,0.000178117,21300,COMPLETE
+before_oceananigans_nonhydrostatic_2g_r1,before,oceananigans_nonhydrostatic,2,1024x512x512,2x1,10.0,1,0.37889,84.525,84.5053,84.2913,84.8082,2.10808e-05,15388,COMPLETE
+before_oceananigans_nonhydrostatic_1g_r2,before,oceananigans_nonhydrostatic,1,512x512x512,1x1,10.0,2,0.29099,58.9413,58.9356,58.8334,59.1169,2.108313e-05,11516,COMPLETE
+before_anelastic_1g_r2,before,anelastic,1,512x512x512,1x1,0.01,2,0.30223,46.7305,46.6534,46.4464,47.5321,0.0003553346,17064,COMPLETE
+before_oceananigans_nonhydrostatic_2g_r2,before,oceananigans_nonhydrostatic,2,1024x512x512,2x1,10.0,2,0.37894,84.5823,84.5516,84.3747,84.9749,2.10808e-05,15388,COMPLETE
+before_anelastic_2g_r2,before,anelastic,2,1024x512x512,2x1,0.005,2,0.39275,72.5523,72.4931,72.0999,73.5877,0.000178117,21300,COMPLETE
+before_anelastic_1g_r3,before,anelastic,1,512x512x512,1x1,0.01,3,0.30282,46.7548,46.7194,46.482,47.0392,0.0003553346,17064,COMPLETE
+before_oceananigans_nonhydrostatic_1g_r3,before,oceananigans_nonhydrostatic,1,512x512x512,1x1,10.0,3,0.29097,59.0624,59.0529,58.8722,59.3588,2.108313e-05,11516,COMPLETE
+before_anelastic_2g_r3,before,anelastic,2,1024x512x512,2x1,0.005,3,0.38987,72.6008,72.524,72.1521,74.0069,0.000178117,21300,COMPLETE
+before_oceananigans_nonhydrostatic_2g_r3,before,oceananigans_nonhydrostatic,2,1024x512x512,2x1,10.0,3,0.37919,84.6015,84.5682,84.2973,85.8739,2.10808e-05,15388,COMPLETE
