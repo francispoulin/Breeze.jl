@@ -19,11 +19,25 @@
 ##### and compares the pressure after the solve, and every prognostic, velocity and pressure field
 ##### after the steps, bitwise on every rank.
 #####
+##### With `--cutensor=true` (the Oceananigans `cutensor-transpose` branch and an environment with
+##### cuTENSOR), cuTENSOR is loaded before the model is built, so the y-transforms hold cuTENSOR
+##### plans (`transpose_backend.jl`), and the runs are:
+#####
+#####   1. with the cuTENSOR plans;
+#####   2. again with the cuTENSOR plans, a repeat control;
+#####   3. after redefining OceananigansCUTENSORExt's methods to pass the permutation on, so the same
+#####      transforms run batched_transpose!;
+#####   4. with permutedims!, as above;
+#####
+##### and runs 2 to 4 are compared with run 1. On one rank, `--distributed=true` builds a 1×1
+##### NCCLDistributed model, whose distributed solver transposes like several ranks do; the serial
+##### solver transforms x and y together and never transposes.
+#####
 ##### Usage, from the root of the repository (one GPU per rank; several ranks use NCCLDistributed
 ##### with an R×1 partition):
 #####
 #####   mpiexec -n 2 julia --project=<environment> benchmarking/distributed/validate_tiled_transpose.jl \
-#####       --case=anelastic --size=1024x512x512 --steps=3
+#####       --case=anelastic --size=1024x512x512 --steps=3 [--cutensor=true] [--distributed=true]
 #####
 ##### `--case` is anelastic (Δt = 0.01 s) or oceananigans_nonhydrostatic (Δt = 10 s), the time steps
 ##### of the benchmark campaigns at 512³ cells per GPU; Float32.
@@ -36,7 +50,7 @@ using CUDA
 using NCCL
 using Oceananigans
 using Oceananigans: prognostic_fields
-using Oceananigans.DistributedComputations: NCCLDistributed, Partition
+using Oceananigans.DistributedComputations: Distributed, NCCLDistributed, Partition
 using Oceananigans.Solvers: Solvers
 using Oceananigans.TimeSteppers: time_step!, update_state!
 using Breeze
@@ -45,6 +59,7 @@ using Printf
 include(joinpath(@__DIR__, "..", "src", "convective_boundary_layer.jl"))
 include(joinpath(@__DIR__, "oceananigans_rectilinear_buoyancy.jl"))
 include(joinpath(@__DIR__, "pressure_solve.jl"))
+include(joinpath(@__DIR__, "transpose_backend.jl"))
 
 const comm   = MPI.COMM_WORLD
 const rank   = MPI.Comm_rank(comm)
@@ -60,11 +75,14 @@ end
 case_name = option("case", "anelastic")
 Nx, Ny, Nz = Tuple(parse.(Int, split(option("size", "128x128x64"), 'x')))
 steps = parse(Int, option("steps", "3"))
+cutensor = parse(Bool, option("cutensor", "false"))
+distributed = parse(Bool, option("distributed", "false"))
 
 isdefined(Solvers, :batched_transpose!) ||
     error("This Oceananigans has no Solvers.batched_transpose!; use the tiled-transpose branch")
 
-arch = nranks == 1 ? GPU() : NCCLDistributed(GPU(); partition = Partition(nranks, 1))
+arch = nranks == 1 && !distributed ? GPU() : NCCLDistributed(GPU(); partition = Partition(nranks, 1))
+extension = cutensor ? load_cutensor() : nothing
 
 case = if case_name == "anelastic"
     (name = case_name, Δt = 0.01f0,
@@ -74,6 +92,13 @@ elseif case_name == "oceananigans_nonhydrostatic"
      model = oceananigans_rectilinear_buoyancy(arch, :nonhydrostatic; float_type = Float32, Nx, Ny, Nz))
 else
     error("Unknown --case=$case_name")
+end
+
+y_transposes = transpose_labels(case.model.pressure_solver)
+rank == 0 && println("TRANSPOSE y_transforms=", isempty(y_transposes) ? "none" : join(y_transposes, ","))
+if cutensor
+    !isempty(y_transposes) && all(==("CuTensorTranspose"), y_transposes) ||
+        error("--cutensor=true needs every y-transform to hold cuTENSOR plans, got $y_transposes")
 end
 
 # Take the model a few steps away from its initial condition, then save that state.
@@ -120,11 +145,43 @@ function transpose_method()
     return string(method.file, ":", method.line)
 end
 
+# The method that cuTENSOR-planned y-transforms call, for complex Float32 storage.
+function cutensor_method(extension)
+    transpose_type = extension.CuTensorTranspose{ComplexF32}
+    method = which(Solvers.permute_dimensions!, Tuple{CuArray{ComplexF32, 3}, CuArray{ComplexF32, 3}, transpose_type, GPU})
+    return string(method.file, ":", method.line)
+end
+
 tiled_method = transpose_method()
 endswith(first(split(tiled_method, ':')), "batched_transpose.jl") ||
     error("GPU y-transforms do not call batched_transpose.jl's permute_dimensions! but $tiled_method")
-tiled = run_case(case, saved_fields, saved_clock, steps)
-repeated = run_case(case, saved_fields, saved_clock, steps)
+
+if cutensor
+    planned_method = cutensor_method(extension)
+    endswith(first(split(planned_method, ':')), "OceananigansCUTENSORExt.jl") ||
+        error("cuTENSOR-planned y-transforms do not call OceananigansCUTENSORExt's permute_dimensions! but $planned_method")
+    planned = run_case(case, saved_fields, saved_clock, steps)
+    repeated = run_case(case, saved_fields, saved_clock, steps)
+
+    # The same transforms, still holding their plans, now run batched_transpose!.
+    @eval extension begin
+        function SO.permute_dimensions!(B::CuArray{T, 3}, A::CuArray{T, 3}, transpose::CuTensorTranspose{T}, arch::GPU) where T
+            SO.permute_dimensions!(B, A, transpose.permutation, arch)
+            return nothing
+        end
+        function SO.unpermute_dimensions!(A::CuArray{T, 3}, B::CuArray{T, 3}, transpose::CuTensorTranspose{T}, arch::GPU) where T
+            SO.unpermute_dimensions!(A, B, transpose.permutation, arch)
+            return nothing
+        end
+    end
+    forwarded_method = Base.invokelatest(cutensor_method, extension)
+    forwarded_method != planned_method || error("Redefining OceananigansCUTENSORExt's permute_dimensions! did not take effect")
+    rank == 0 && println("CUTENSOR_METHODS planned=$planned_method forwarded=$forwarded_method")
+    tiled = Base.invokelatest(run_case, case, saved_fields, saved_clock, steps)
+else
+    tiled = run_case(case, saved_fields, saved_clock, steps)
+    repeated = run_case(case, saved_fields, saved_clock, steps)
+end
 
 # The code path of Oceananigans 0.117.2: GPUArrays' permutedims! around every y-FFT.
 @eval Solvers function permute_dimensions!(B, A, permutation, arch::GPU)
@@ -137,10 +194,10 @@ rank == 0 && println("TRANSPOSE_METHODS tiled=$tiled_method permutedims=$generic
 generic = Base.invokelatest(run_case, case, saved_fields, saved_clock, steps)
 
 # Compare on every rank; a comparison passes only if it passes on all ranks.
-function compare(case, tiled, others)
+function compare(case, reference, others)
     all_identical = true
     for (label, other) in others, stage in (:solve, :final)
-        expected = getproperty(tiled, stage)
+        expected = getproperty(reference, stage)
         actual = getproperty(other, stage)
         for name in keys(expected)
             identical = MPI.Allreduce(Int(actual[name] == expected[name]), min, comm) == 1
@@ -154,7 +211,12 @@ function compare(case, tiled, others)
     return all_identical
 end
 
-all_identical = compare(case, tiled, (("repeat_control", repeated), ("permutedims!", generic)))
+all_identical = if cutensor
+    compare(case, planned, (("repeat_control", repeated), ("batched_transpose!", tiled), ("permutedims!", generic)))
+else
+    compare(case, tiled, (("repeat_control", repeated), ("permutedims!", generic)))
+end
 MPI.Barrier(comm)
 all_identical || error("Fields differ or are not finite; see the COMPARE lines")
-rank == 0 && println("TILED_TRANSPOSE_VALIDATION_OK case=$case_name ranks=$nranks size=$(Nx)x$(Ny)x$(Nz) steps=$steps")
+validated = cutensor ? "CUTENSOR_TRANSPOSE_VALIDATION_OK" : "TILED_TRANSPOSE_VALIDATION_OK"
+rank == 0 && println("$validated case=$case_name ranks=$nranks distributed=$(arch isa Distributed) size=$(Nx)x$(Ny)x$(Nz) steps=$steps")

@@ -34,6 +34,9 @@
 #####   --pressure_solves  after the timed steps, time this many pressure solves (source term and
 #####                      solve!; anelastic and oceananigans_nonhydrostatic only) (default 0)
 #####   --results_file     append one CSV line of results to this file         (default: none)
+#####   --cutensor         true | false: load cuTENSOR before building the model, so that GPU
+#####                      y-FFTs transpose with cuTENSOR plans built with the solver (needs the
+#####                      Oceananigans cutensor-transpose branch and cuTENSOR) (default false)
 #####
 
 using MPI
@@ -53,6 +56,7 @@ using Printf
 include(joinpath(@__DIR__, "..", "src", "convective_boundary_layer.jl"))
 include(joinpath(@__DIR__, "oceananigans_rectilinear_buoyancy.jl"))
 include(joinpath(@__DIR__, "pressure_solve.jl"))
+include(joinpath(@__DIR__, "transpose_backend.jl"))
 
 const comm   = MPI.COMM_WORLD
 const rank   = MPI.Comm_rank(comm)
@@ -109,6 +113,7 @@ random_perturbation = option("random_perturbation", "true") == "true"
 distributed   = parse(Bool, option("distributed", "false"))
 pressure_solves = parse(Int, option("pressure_solves", "0"))
 results_file  = option("results_file", "")
+cutensor      = parse(Bool, option("cutensor", "false"))
 
 if nvtx
     include(joinpath(@__DIR__, "nvtx_instrumentation.jl"))
@@ -163,6 +168,8 @@ if !serial && comm_name == "NCCL"
     nranks > 1 && isnothing(arch.communicator.nccl) && error("NCCL communicator was not initialized")
 end
 communicator_type = serial ? "none" : string(nameof(typeof(arch.communicator)))
+# Before the model: the solver plans its cuTENSOR permutations when it is built.
+cutensor && load_cutensor()
 @printf("PLACEMENT rank=%d host=%s gpu_uuid=%s communicator=%s threads=%d pool=%s\n",
         rank, gethostname(), string(CUDA.uuid(CUDA.device())), communicator_type,
         Threads.nthreads(), get(ENV, "JULIA_CUDA_MEMORY_POOL", "unset"))
@@ -177,7 +184,18 @@ else
     convective_boundary_layer(arch; float_type = FT, Nx, Ny, Nz, dynamics, simplified, random_perturbation)
 end
 
-rank == 0 && @info "Distributed CBL benchmark" dynamics_name FT (Nx, Ny, Nz) partition=(Rx, Ry) nranks Δt time_steps communication_name communicator_type profile
+# How each GPU y-FFT of the pressure solver transposes: "permutation(2,1,3)" (batched_transpose!,
+# or permutedims! before Oceananigans' tiled-transpose branch) or "CuTensorTranspose".
+y_transposes = hasproperty(model, :pressure_solver) ? transpose_labels(model.pressure_solver) : String[]
+@printf("TRANSPOSE rank=%d cutensor=%s y_transforms=%s\n", rank, cutensor,
+        isempty(y_transposes) ? "none" : join(y_transposes, ","))
+if cutensor
+    isempty(y_transposes) &&
+        error("--cutensor=true, but no pressure-solver transform transposes; the serial solver transforms x and y together, so use --distributed=true")
+    all(==("CuTensorTranspose"), y_transposes) || error("--cutensor=true, but y-transforms use $y_transposes")
+end
+
+rank == 0 && @info "Distributed CBL benchmark" dynamics_name FT (Nx, Ny, Nz) partition=(Rx, Ry) nranks Δt time_steps communication_name communicator_type cutensor profile
 
 advance_time_steps!(model, FT(Δt), warmup_steps)
 

@@ -52,8 +52,12 @@ y-FFT (`gpu_permutedims_kernel_`), on arrays built the same way as the solver's 
 `buffer.y`, in ComplexF32 and ComplexF64. When the loaded Oceananigans defines
 `Solvers.batched_transpose!` (the shared-memory tiled transpose on the `tiled-transpose` branch of
 [our Oceananigans fork](https://github.com/AndiJingzhiTse/Oceananigans.jl/tree/tiled-transpose)),
-it times that too, and it always times `copyto!` of the same arrays, the speed of moving the same
-bytes without a transpose. It writes per-call and summary CSVs, one row per implementation;
+it times that too. When the environment has cuTENSOR and the loaded Oceananigans has
+OceananigansCUTENSORExt (the
+[`cutensor-transpose` branch](https://github.com/AndiJingzhiTse/Oceananigans.jl/tree/cutensor-transpose)),
+it times cuTENSOR permutations planned once before the timed calls, as the solver runs them, and
+`cuTENSOR.permute!` planning in every call. It always times `copyto!` of the same arrays, the speed
+of moving the same bytes without a transpose. It writes per-call and summary CSVs, one row per implementation;
 `plot_permutedims_benchmark.py` plots per-call times. Use enough warm-up calls for the GPU to reach
 its full SM clock (50 at 512³ on an A100). Results:
 [`../results/rondeau/permutedims_512_cubed_2026-12-02`](../results/rondeau/permutedims_512_cubed_2026-12-02/README.md)
@@ -67,8 +71,14 @@ change, with Nsight captures before and after and commands to check each number,
 with that branch, that the tiled transpose leaves pressure solves and time steps bit-for-bit
 unchanged: one model (so one set of cuFFT plans) runs from one saved state with
 `batched_transpose!`, again as a repeat control, and then with `permutedims!` restored by redefining
-one method. Launch it on one GPU or under `mpiexec` with one GPU per rank (NCCL, R×1 partition).
+one method. Launch it on one GPU or under `mpiexec` with one GPU per rank (NCCL, R×1 partition);
+`--distributed=true` makes one rank a 1×1 NCCL model, whose distributed solver transposes like
+several ranks do. With `--cutensor=true` (the `cutensor-transpose` branch and cuTENSOR), the first two
+runs use the cuTENSOR plans that the solver builds, and the same transforms then run
+`batched_transpose!` and `permutedims!`; all are compared with the first.
 `pressure_solve.jl` defines the pressure solve it compares and `--pressure_solves` times.
+`transpose_backend.jl` loads cuTENSOR for `--cutensor=true` and lists how each y-transform of a
+pressure solver transposes, which both scripts print in a `TRANSPOSE` line.
 
 ## Requirements
 
@@ -101,6 +111,7 @@ have checked out.
 | `--size` | `256x256x128` | Global grid, `NxNyxNz` |
 | `--partition` | `<ranks>x1` | Ranks in x and y, `RxxRy`; must multiply to the number of ranks |
 | `--comm` | `MPI` | `MPI` or `NCCL` for multi-GPU halo exchange; one rank uses the shared serial GPU baseline |
+| `--distributed` | `false` | `true`: build the `--comm` distributed architecture even on one rank (partition 1x1) instead of the serial `GPU()` |
 | `--time_steps` | `100` | Timed steps |
 | `--warmup_steps` | `10` | Untimed steps; they include compilation |
 | `--time_step` | `0.05` | Time step in seconds |
@@ -112,6 +123,7 @@ have checked out.
 | `--nvtx` | `false` | Add NVTX ranges to selected Breeze (or Oceananigans `NonhydrostaticModel`) host methods and halo/solver calls |
 | `--pressure_solves` | `0` | After the timed steps, time this many pressure solves (source term and `solve!`, the `solve_for_pressure!` and `solve_for_anelastic_pressure!` call sites) and print a `PRESSURE_SOLVE` line; `anelastic` and `oceananigans_nonhydrostatic` only |
 | `--results_file` | none | Append one CSV line of results to this file |
+| `--cutensor` | `false` | `true`: load cuTENSOR before building the model, so that GPU y-FFTs transpose with cuTENSOR plans built with the solver. Needs the fork's `cutensor-transpose` branch and cuTENSOR in the environment; the serial solver never transposes, so one rank also needs `--distributed=true` |
 
 For NCCL communication on two GPUs:
 

@@ -19,11 +19,20 @@
 # - `permutedims!`: GPUArrays' generic kernel, which the solver calls in Oceananigans 0.117.2;
 # - `batched_transpose!`: the shared-memory tiled transpose that replaces it on the
 #   `tiled-transpose` branch of Oceananigans (timed only when the loaded Oceananigans defines it);
+# - `cuTENSOR_planned`: cuTENSOR permutations planned once, before the timed calls, by
+#   `Solvers.plan_transpose` and run by `Solvers.permute_dimensions!` and
+#   `Solvers.unpermute_dimensions!`, as the solver does on the `cutensor-transpose` branch;
+# - `cuTENSOR_per_call`: `cuTENSOR.permute!` without a plan, which builds and frees a plan in
+#   every call (both cuTENSOR rows only when the environment has cuTENSOR and the loaded
+#   Oceananigans has OceananigansCUTENSORExt). Both permute the real view of the complex arrays,
+#   of size (2, N, N, N), with a real α = 1, as the extension does: cuTENSOR computes α A, and a
+#   complex multiply by 1 does not leave signed zeros, infinities and NaNs unchanged;
 # - `copyto!`: a plain device-to-device copy of the same bytes, the speed a transpose can approach.
 #
 # Each implementation gets one correctness check (the transposes only), `warmup` untimed calls,
 # then `calls` calls, each timed with CUDA events. Calls alternate between `A → B` and `B → A`,
-# as in the solver.
+# as in the solver. Whatever an implementation prepares, such as cuTENSOR plans, it prepares
+# before its correctness check.
 #
 # Usage:
 #   julia --project=<environment> permutedims_benchmark.jl <output directory> [N] [calls] [warmup]
@@ -41,6 +50,12 @@ using Random: Xoshiro, rand!
 using Statistics: mean, median, std
 using UUIDs: UUID
 
+# Only NVIDIA GPUs run cuTENSOR, so it is loaded only when the environment provides it.
+const cutensor_available = !isnothing(Base.find_package("cuTENSOR"))
+if cutensor_available
+    using cuTENSOR: cuTENSOR
+end
+
 output_directory = ARGS[1]
 N      = length(ARGS) >= 2 ? parse(Int, ARGS[2]) : 512
 calls  = length(ARGS) >= 3 ? parse(Int, ARGS[3]) : 100
@@ -50,13 +65,48 @@ const permutation = (2, 1, 3)
 
 transpose_with_permutedims!(destination, source) = permutedims!(destination, source, permutation)
 
-implementations = Pair{String, Function}["permutedims!" => transpose_with_permutedims!]
+# The solver's planned path: plans built once for A and B, then reused by every call.
+function planned_cutensor_transpose(A, B)
+    extension = Base.get_extension(Oceananigans, :OceananigansCUTENSORExt)
+    transpose = Solvers.plan_transpose(GPU(), A, permutation)
+    transpose isa extension.CuTensorTranspose || error("plan_transpose returned $(typeof(transpose)), not cuTENSOR plans")
+    return function (destination, source)
+        if destination === B && source === A
+            Solvers.permute_dimensions!(B, A, transpose, GPU())
+        elseif destination === A && source === B
+            Solvers.unpermute_dimensions!(A, B, transpose, GPU())
+        else
+            error("These cuTENSOR plans are for the arrays A and B only")
+        end
+        return destination
+    end
+end
+
+# The same permutation without a plan: cuTENSOR builds and frees one in every call.
+function per_call_cutensor_transpose(A, B)
+    extension = Base.get_extension(Oceananigans, :OceananigansCUTENSORExt)
+    real_view, real_view_modes = extension.real_view, extension.real_view_modes
+    operator = cuTENSOR.CUTENSOR_OP_IDENTITY
+    return (destination, source) ->
+        cuTENSOR.permute!(one(real(eltype(source))), real_view(source), real_view_modes(source, ['i', 'j', 'k']),
+                          operator, real_view(destination), real_view_modes(source, ['j', 'i', 'k']))
+end
+
+# Each implementation builds its `transpose!(destination, source)` for the arrays `A` and `B`,
+# before any timed call.
+implementations = Pair{String, Function}["permutedims!" => (A, B) -> transpose_with_permutedims!]
 if isdefined(Solvers, :batched_transpose!)
-    push!(implementations, "batched_transpose!" => Solvers.batched_transpose!)
+    push!(implementations, "batched_transpose!" => (A, B) -> Solvers.batched_transpose!)
 else
     @warn "This Oceananigans does not define Solvers.batched_transpose!; timing permutedims! and copyto! only"
 end
-push!(implementations, "copyto!" => copyto!)
+if cutensor_available && !isnothing(Base.get_extension(Oceananigans, :OceananigansCUTENSORExt))
+    push!(implementations, "cuTENSOR_planned" => planned_cutensor_transpose)
+    push!(implementations, "cuTENSOR_per_call" => per_call_cutensor_transpose)
+elseif cutensor_available
+    @warn "cuTENSOR loaded, but this Oceananigans has no OceananigansCUTENSORExt; not timing cuTENSOR"
+end
+push!(implementations, "copyto!" => (A, B) -> copyto!)
 
 mkpath(output_directory)
 
@@ -75,8 +125,9 @@ function solver_arrays(FT, N)
 end
 
 function benchmark(implementation, FT, N, calls, warmup)
-    name, transpose! = implementation
+    name, prepare = implementation
     A, B = solver_arrays(FT, N)
+    transpose! = prepare(A, B)
     @info "Arrays" name FT typeof(A) size(A) typeof(B) size(B)
 
     A_host = rand!(Xoshiro(1), Array{Complex{FT}}(undef, size(A)))
@@ -108,7 +159,7 @@ function benchmark(implementation, FT, N, calls, warmup)
     end
 
     bytes_per_array = sizeof(A)
-    A = B = nothing
+    A = B = transpose! = nothing
     GC.gc(true)
     CUDA.reclaim()
 
@@ -162,6 +213,10 @@ open(joinpath(output_directory, "metadata.toml"), "w") do io
     println(io, "cuda_jl = \"", pkgversion(CUDA), "\"")
     println(io, "gpuarrays = \"", loaded_version("GPUArrays", "0c68f7d7-f131-5f86-a1c3-88cf8149b2d7"), "\"")
     println(io, "kernelabstractions = \"", loaded_version("KernelAbstractions", "63c18a36-062a-441e-b654-da1e3ab1ce7c"), "\"")
+    if cutensor_available
+        println(io, "cutensor_jl = \"", pkgversion(cuTENSOR), "\"")
+        println(io, "cutensor_library = \"", cuTENSOR.version(), "\"")
+    end
     println(io, "size = [", N, ", ", N, ", ", N, "]")
     println(io, "permutation = [2, 1, 3]")
     println(io, "calls = ", calls)
