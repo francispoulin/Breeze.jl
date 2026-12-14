@@ -466,5 +466,329 @@
     ],
     "problems": [],
     "state": "COMPLETE"
+  },
+  {
+    "name": "before_anelastic_4g_r1",
+    "devices": "0,1,2,3",
+    "started": "2026-12-13T22:58:44Z",
+    "wall_seconds": 331.6,
+    "returncode": 0,
+    "peak_memory_mib_per_rank": [
+      21958,
+      21958,
+      21958,
+      21958
+    ],
+    "foreign_processes": [],
+    "version": "before",
+    "dynamics": "anelastic",
+    "gpus": 4,
+    "size": "2048x512x512",
+    "partition": "4x1",
+    "distributed": true,
+    "time_step": 0.0025,
+    "repetition": 1,
+    "seconds_per_step": 0.36416,
+    "max_abs_w": 9.91244e-05,
+    "pressure_solve_ms": {
+      "mean_ms": 67.0296,
+      "median_ms": 65.54,
+      "min_ms": 64.9343,
+      "max_ms": 102.2837
+    },
+    "placements": [
+      {
+        "rank": 3,
+        "gpu_uuid": "628b07c6-4d27-afb0-6c71-f0b5ec437cab",
+        "communicator": "NCCLCommunicator"
+      },
+      {
+        "rank": 1,
+        "gpu_uuid": "27b6f362-d593-fda1-e6fa-43275dcca7da",
+        "communicator": "NCCLCommunicator"
+      },
+      {
+        "rank": 2,
+        "gpu_uuid": "0d23b51f-58fb-31df-e839-8dd85117df68",
+        "communicator": "NCCLCommunicator"
+      },
+      {
+        "rank": 0,
+        "gpu_uuid": "3cc138cf-9b95-c6e6-9b51-330b5d985885",
+        "communicator": "NCCLCommunicator"
+      }
+    ],
+    "problems": [],
+    "state": "COMPLETE"
+  },
+  {
+    "name": "before_oceananigans_nonhydrostatic_4g_r1",
+    "devices": "0,1,2,3",
+    "started": "2026-12-13T23:04:16Z",
+    "wall_seconds": 203.3,
+    "returncode": 0,
+    "peak_memory_mib_per_rank": [
+      16014,
+      16014,
+      16014,
+      16014
+    ],
+    "foreign_processes": [],
+    "version": "before",
+    "dynamics": "oceananigans_nonhydrostatic",
+    "gpus": 4,
+    "size": "2048x512x512",
+    "partition": "4x1",
+    "distributed": true,
+    "time_step": 10.0,
+    "repetition": 1,
+    "seconds_per_step": 0.35701,
+    "max_abs_w": 2.108549e-05,
+    "pressure_solve_ms": {
+      "mean_ms": 77.3725,
+      "median_ms": 77.2838,
+      "min_ms": 77.1308,
+      "max_ms": 79.8434
+    },
+    "placements": [
+      {
+        "rank": 0,
+        "gpu_uuid": "3cc138cf-9b95-c6e6-9b51-330b5d985885",
+        "communicator": "NCCLCommunicator"
+      },
+      {
+        "rank": 1,
+        "gpu_uuid": "27b6f362-d593-fda1-e6fa-43275dcca7da",
+        "communicator": "NCCLCommunicator"
+      },
+      {
+        "rank": 3,
+        "gpu_uuid": "628b07c6-4d27-afb0-6c71-f0b5ec437cab",
+        "communicator": "NCCLCommunicator"
+      },
+      {
+        "rank": 2,
+        "gpu_uuid": "0d23b51f-58fb-31df-e839-8dd85117df68",
+        "communicator": "NCCLCommunicator"
+      }
+    ],
+    "problems": [],
+    "state": "COMPLETE"
+  },
+  {
+    "name": "before_oceananigans_nonhydrostatic_4g_r2",
+    "devices": "0,1,2,3",
+    "started": "2026-12-13T23:07:40Z",
+    "wall_seconds": 203.6,
+    "returncode": 0,
+    "peak_memory_mib_per_rank": [
+      16014,
+      16014,
+      16014,
+      16014
+    ],
+    "foreign_processes": [],
+    "version": "before",
+    "dynamics": "oceananigans_nonhydrostatic",
+    "gpus": 4,
+    "size": "2048x512x512",
+    "partition": "4x1",
+    "distributed": true,
+    "time_step": 10.0,
+    "repetition": 2,
+    "seconds_per_step": 0.35691,
+    "max_abs_w": 2.108549e-05,
+    "pressure_solve_ms": {
+      "mean_ms": 77.3451,
+      "median_ms": 77.3316,
+      "min_ms": 77.1363,
+      "max_ms": 77.9481
+    },
+    "placements": [
+      {
+        "rank": 0,
+        "gpu_uuid": "3cc138cf-9b95-c6e6-9b51-330b5d985885",
+        "communicator": "NCCLCommunicator"
+      },
+      {
+        "rank": 2,
+        "gpu_uuid": "0d23b51f-58fb-31df-e839-8dd85117df68",
+        "communicator": "NCCLCommunicator"
+      },
+      {
+        "rank": 1,
+        "gpu_uuid": "27b6f362-d593-fda1-e6fa-43275dcca7da",
+        "communicator": "NCCLCommunicator"
+      },
+      {
+        "rank": 3,
+        "gpu_uuid": "628b07c6-4d27-afb0-6c71-f0b5ec437cab",
+        "communicator": "NCCLCommunicator"
+      }
+    ],
+    "problems": [],
+    "state": "COMPLETE"
+  },
+  {
+    "name": "before_anelastic_4g_r2",
+    "devices": "0,1,2,3",
+    "started": "2026-12-13T23:11:03Z",
+    "wall_seconds": 339.6,
+    "returncode": 0,
+    "peak_memory_mib_per_rank": [
+      21958,
+      21958,
+      21958,
+      21958
+    ],
+    "foreign_processes": [],
+    "version": "before",
+    "dynamics": "anelastic",
+    "gpus": 4,
+    "size": "2048x512x512",
+    "partition": "4x1",
+    "distributed": true,
+    "time_step": 0.0025,
+    "repetition": 2,
+    "seconds_per_step": 0.36473,
+    "max_abs_w": 9.91244e-05,
+    "pressure_solve_ms": {
+      "mean_ms": 66.7855,
+      "median_ms": 65.5058,
+      "min_ms": 64.9572,
+      "max_ms": 81.349
+    },
+    "placements": [
+      {
+        "rank": 1,
+        "gpu_uuid": "27b6f362-d593-fda1-e6fa-43275dcca7da",
+        "communicator": "NCCLCommunicator"
+      },
+      {
+        "rank": 3,
+        "gpu_uuid": "628b07c6-4d27-afb0-6c71-f0b5ec437cab",
+        "communicator": "NCCLCommunicator"
+      },
+      {
+        "rank": 2,
+        "gpu_uuid": "0d23b51f-58fb-31df-e839-8dd85117df68",
+        "communicator": "NCCLCommunicator"
+      },
+      {
+        "rank": 0,
+        "gpu_uuid": "3cc138cf-9b95-c6e6-9b51-330b5d985885",
+        "communicator": "NCCLCommunicator"
+      }
+    ],
+    "problems": [],
+    "state": "COMPLETE"
+  },
+  {
+    "name": "before_anelastic_4g_r3",
+    "devices": "0,1,2,3",
+    "started": "2026-12-13T23:16:43Z",
+    "wall_seconds": 352.0,
+    "returncode": 0,
+    "peak_memory_mib_per_rank": [
+      21958,
+      21958,
+      21958,
+      21958
+    ],
+    "foreign_processes": [],
+    "version": "before",
+    "dynamics": "anelastic",
+    "gpus": 4,
+    "size": "2048x512x512",
+    "partition": "4x1",
+    "distributed": true,
+    "time_step": 0.0025,
+    "repetition": 3,
+    "seconds_per_step": 0.36433,
+    "max_abs_w": 9.91244e-05,
+    "pressure_solve_ms": {
+      "mean_ms": 68.2072,
+      "median_ms": 65.4934,
+      "min_ms": 64.9375,
+      "max_ms": 107.0858
+    },
+    "placements": [
+      {
+        "rank": 3,
+        "gpu_uuid": "628b07c6-4d27-afb0-6c71-f0b5ec437cab",
+        "communicator": "NCCLCommunicator"
+      },
+      {
+        "rank": 2,
+        "gpu_uuid": "0d23b51f-58fb-31df-e839-8dd85117df68",
+        "communicator": "NCCLCommunicator"
+      },
+      {
+        "rank": 1,
+        "gpu_uuid": "27b6f362-d593-fda1-e6fa-43275dcca7da",
+        "communicator": "NCCLCommunicator"
+      },
+      {
+        "rank": 0,
+        "gpu_uuid": "3cc138cf-9b95-c6e6-9b51-330b5d985885",
+        "communicator": "NCCLCommunicator"
+      }
+    ],
+    "problems": [],
+    "state": "COMPLETE"
+  },
+  {
+    "name": "before_oceananigans_nonhydrostatic_4g_r3",
+    "devices": "0,1,2,3",
+    "started": "2026-12-13T23:22:35Z",
+    "wall_seconds": 205.4,
+    "returncode": 0,
+    "peak_memory_mib_per_rank": [
+      16014,
+      16014,
+      16014,
+      16014
+    ],
+    "foreign_processes": [],
+    "version": "before",
+    "dynamics": "oceananigans_nonhydrostatic",
+    "gpus": 4,
+    "size": "2048x512x512",
+    "partition": "4x1",
+    "distributed": true,
+    "time_step": 10.0,
+    "repetition": 3,
+    "seconds_per_step": 0.35889,
+    "max_abs_w": 2.108549e-05,
+    "pressure_solve_ms": {
+      "mean_ms": 77.3949,
+      "median_ms": 77.3616,
+      "min_ms": 77.1006,
+      "max_ms": 78.0035
+    },
+    "placements": [
+      {
+        "rank": 3,
+        "gpu_uuid": "628b07c6-4d27-afb0-6c71-f0b5ec437cab",
+        "communicator": "NCCLCommunicator"
+      },
+      {
+        "rank": 2,
+        "gpu_uuid": "0d23b51f-58fb-31df-e839-8dd85117df68",
+        "communicator": "NCCLCommunicator"
+      },
+      {
+        "rank": 0,
+        "gpu_uuid": "3cc138cf-9b95-c6e6-9b51-330b5d985885",
+        "communicator": "NCCLCommunicator"
+      },
+      {
+        "rank": 1,
+        "gpu_uuid": "27b6f362-d593-fda1-e6fa-43275dcca7da",
+        "communicator": "NCCLCommunicator"
+      }
+    ],
+    "problems": [],
+    "state": "COMPLETE"
   }
 ]

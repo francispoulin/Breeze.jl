@@ -38,15 +38,18 @@ def spread(values):
 
 
 def read_runs(path, versions=None):
-    """(version, dynamics, gpus) -> {"step": [ms, ...], "solve": [ms, ...]} of the completed runs."""
+    """(version, dynamics, gpus) -> {"step": [ms, ...], "solve": [ms, ...], "solve_median": [ms, ...]} of the
+    completed runs: time per step, and the mean and median of each run's timed pressure solves."""
     runs = {}
     with Path(path).open(newline="") as stream:
         for row in csv.DictReader(stream):
             if row["state"] != "COMPLETE" or (versions and row["version"] not in versions):
                 continue
-            case = runs.setdefault((row["version"], row["dynamics"], int(row["gpus"])), {"step": [], "solve": []})
+            case = runs.setdefault((row["version"], row["dynamics"], int(row["gpus"])),
+                                   {"step": [], "solve": [], "solve_median": []})
             case["step"].append(1000 * float(row["seconds_per_step"]))
             case["solve"].append(float(row["pressure_solve_mean_ms"]))
+            case["solve_median"].append(float(row["pressure_solve_median_ms"]))
     return runs
 
 
@@ -142,13 +145,18 @@ def plot_weak_scaling(runs, versions, labels, name, title):
             axis.set_xticks(range(len(gpu_counts)), [f"{g} GPU" + ("s" if g > 1 else "") for g in gpu_counts])
             axis.set_ylim(0, axis.get_ylim()[1] * 1.12)
             style(axis, f"{DYNAMICS_NAMES[dynamics]}: {ylabel.split(' (')[0].lower()}", ylabel)
-    if len(versions) > 1:
-        axes[0][0].legend(frameon=False, loc="upper left", labelcolor=SECONDARY_INK, fontsize=8)
     figure.suptitle(title, color=PRIMARY_INK, fontsize=12, x=0.01, ha="left")
     figure.text(0.01, -0.01, "Bars: mean of the repetitions (dots). Percentages: weak-scaling efficiency, "
                 "1-GPU time over N-GPU time. 512³ cells per GPU, Float32, NCCL; 1 GPU uses the distributed "
                 "1×1 solver.", color=SECONDARY_INK, fontsize=8, ha="left")
-    figure.tight_layout()
+    if len(versions) > 1:
+        # One legend row between the title and the panels, clear of the bar labels
+        handles, names = axes[0][0].get_legend_handles_labels()
+        figure.legend(handles, names, loc="upper left", bbox_to_anchor=(0.01, 0.955), ncol=len(versions),
+                      frameon=False, labelcolor=SECONDARY_INK, fontsize=9)
+        figure.tight_layout(rect=(0, 0, 1, 0.93))
+    else:
+        figure.tight_layout()
     save(figure, name)
 
 

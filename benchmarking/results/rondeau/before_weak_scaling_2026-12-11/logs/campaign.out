@@ -10,3 +10,9 @@
 2026-12-11T17:21:32Z before_oceananigans_nonhydrostatic_1g_r3: COMPLETE GPUs 0 s/step=0.29097 pressure={'mean_ms': 59.0624, 'median_ms': 59.0529, 'min_ms': 58.8722, 'max_ms': 59.3588}
 2026-12-11T17:27:03Z before_anelastic_2g_r3: COMPLETE GPUs 0,3 s/step=0.38987 pressure={'mean_ms': 72.6008, 'median_ms': 72.524, 'min_ms': 72.1521, 'max_ms': 74.0069}
 2026-12-11T17:30:27Z before_oceananigans_nonhydrostatic_2g_r3: COMPLETE GPUs 0,3 s/step=0.37919 pressure={'mean_ms': 84.6015, 'median_ms': 84.5682, 'min_ms': 84.2973, 'max_ms': 85.8739}
+2026-12-13T23:04:16Z before_anelastic_4g_r1: COMPLETE GPUs 0,1,2,3 s/step=0.36416 pressure={'mean_ms': 67.0296, 'median_ms': 65.54, 'min_ms': 64.9343, 'max_ms': 102.2837}
+2026-12-13T23:07:39Z before_oceananigans_nonhydrostatic_4g_r1: COMPLETE GPUs 0,1,2,3 s/step=0.35701 pressure={'mean_ms': 77.3725, 'median_ms': 77.2838, 'min_ms': 77.1308, 'max_ms': 79.8434}
+2026-12-13T23:11:03Z before_oceananigans_nonhydrostatic_4g_r2: COMPLETE GPUs 0,1,2,3 s/step=0.35691 pressure={'mean_ms': 77.3451, 'median_ms': 77.3316, 'min_ms': 77.1363, 'max_ms': 77.9481}
+2026-12-13T23:16:43Z before_anelastic_4g_r2: COMPLETE GPUs 0,1,2,3 s/step=0.36473 pressure={'mean_ms': 66.7855, 'median_ms': 65.5058, 'min_ms': 64.9572, 'max_ms': 81.349}
+2026-12-13T23:22:35Z before_anelastic_4g_r3: COMPLETE GPUs 0,1,2,3 s/step=0.36433 pressure={'mean_ms': 68.2072, 'median_ms': 65.4934, 'min_ms': 64.9375, 'max_ms': 107.0858}
+2026-12-13T23:26:01Z before_oceananigans_nonhydrostatic_4g_r3: COMPLETE GPUs 0,1,2,3 s/step=0.35889 pressure={'mean_ms': 77.3949, 'median_ms': 77.3616, 'min_ms': 77.1006, 'max_ms': 78.0035}

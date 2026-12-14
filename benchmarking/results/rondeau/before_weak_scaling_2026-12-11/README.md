@@ -1,7 +1,7 @@
 # Weak scaling before the tiled transpose (Rondeau A100)
 
-Status: **1 and 2 GPUs COMPLETE** (12/12 launches, 2026-12-11); **4 GPUs PENDING**. The 4-GPU
-launches wait until all four GPUs are free: another user's job held GPUs 1 and 2 throughout.
+Status: **COMPLETE**, 18/18 launches: 1 and 2 GPUs on 2026-12-11, 4 GPUs on 2026-12-13, when all
+four GPUs were free of another user's jobs.
 
 This repeats the "before" half of [../tiled_transpose_2026-12-06](../tiled_transpose_2026-12-06/README.md)
 with three repetitions: Oceananigans 0.117.2 from the registry, whose pressure solver calls
@@ -15,19 +15,26 @@ nonhydrostatic case, on 1, 2 and 4 GPUs with NCCL. The one difference from 2026-
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Anelastic | 1 | 3 | 303.1 | 0.6% | 100% | 46.73 | 0.1% | 100% |  |  |
 | Anelastic | 2 | 3 | 390.8 | 0.7% | 78% | 72.72 | 0.6% | 64% | 390.9 | 72.67 |
+| Anelastic | 4 | 3 | 364.4 | 0.2% | 83% | 67.34 | 2.1% | 69% | 364.4 | 67.90 |
 | Nonhydrostatic | 1 | 3 | 291.0 | 0.0% | 100% | 58.96 | 0.3% | 100% |  |  |
 | Nonhydrostatic | 2 | 3 | 379.0 | 0.1% | 77% | 84.57 | 0.1% | 70% | 380.2 | 84.56 |
+| Nonhydrostatic | 4 | 3 | 357.6 | 0.6% | 81% | 77.37 | 0.1% | 76% | 357.8 | 77.32 |
 
 - Step and solve times are means of three runs; spread is (max − min) / mean over the runs.
   Efficiency is weak-scaling efficiency, the 1-GPU time over the N-GPU time.
-- The 2-GPU runs reproduce 2026-12-06 within 0.3% (step) and 0.1% (solve), on GPUs 0 and 3
+- The 2- and 4-GPU runs reproduce 2026-12-06: step times within 0.3%, solve times within 0.1%
+  except anelastic on 4 GPUs (67.34 against 67.90 ms, 0.8% less). The 2-GPU runs used GPUs 0 and 3
   instead of 1 and 2.
-- With the distributed 1×1 solver as the baseline, weak-scaling efficiency at 2 GPUs is 78%
-  (anelastic) and 77% (nonhydrostatic) per step. Against the serial solver it was 54% and 56% on
-  2026-12-06: the serial solver is faster on one GPU (211.5 and 212.3 ms per step) because it never
-  transposes.
+- The anelastic 4-GPU solves have the largest spread, 2.1%, from a few slow solves in each run (up
+  to 107 ms against a median of 65.5 ms), as on 2026-12-06. Their medians are 65.54, 65.51 and
+  65.49 ms.
+- With the distributed 1×1 solver as the baseline, weak-scaling efficiency per step is 78% and 83%
+  on 2 and 4 GPUs (anelastic) and 77% and 81% (nonhydrostatic). Against the serial solver it was
+  54–59% on 2026-12-06: the serial solver is faster on one GPU (211.5 and 212.3 ms per step)
+  because it never transposes.
+- 4 GPUs are faster than 2 for both models, as on 2026-12-06.
 
-![Time per step and pressure solve on 1 and 2 GPUs, before the tiled transpose](before_weak_scaling.png)
+![Time per step and pressure solve on 1, 2 and 4 GPUs, before the tiled transpose](before_weak_scaling.png)
 
 The table and figure are written by `python3 report.py` ([summary.md](summary.md),
 [summary.csv](summary.csv)).
@@ -91,7 +98,11 @@ captures of 2 timed steps confirm it, one per model:
 - [logs/](logs/): the log and exact command of every launch, and `campaign.out`.
 - [report.py](report.py): tables and figure.
 
-The 1- and 2-GPU launches ran from 16:40 to 17:30 UTC. The campaign was then stopped while it
-waited for GPUs, so that the cuTENSOR campaign
-([../cutensor_transpose_2026-12-11](../cutensor_transpose_2026-12-11/)) could use GPUs 0 and 3
-without overlapping a 4-GPU launch; it resumes after that campaign's 1- and 2-GPU launches.
+The 1- and 2-GPU launches ran on 2026-12-11 from 16:40 to 17:30 UTC. The campaign was then
+stopped while it waited for GPUs, so that the cuTENSOR campaign
+([../cutensor_transpose_2026-12-11](../cutensor_transpose_2026-12-11/README.md)) could use the free
+GPUs without overlapping a 4-GPU launch. One script then ran the remaining launches one at a time
+([../cutensor_transpose_2026-12-11/checks/run_chain.sh](../cutensor_transpose_2026-12-11/checks/run_chain.sh)):
+that campaign's 1- and 2-GPU launches, then this campaign, resumed, whose 4-GPU launches waited until
+all four GPUs were free and ran on 2026-12-13 from 22:58 to 23:30 UTC, then that campaign's 4-GPU
+launches. No launch found another user's process on its GPUs.
