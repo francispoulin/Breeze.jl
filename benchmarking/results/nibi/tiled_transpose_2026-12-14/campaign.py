@@ -71,7 +71,8 @@ ALLOCATION_TIME = "03:00:00"
 MAXIMUM_FAILURES_IN_A_ROW = 2
 
 # Sources the launches need, frozen from the checkout's HEAD by `prepare`.
-BREEZE_PATHS = ["src", "ext", "Project.toml", "benchmarking/src", f"{CAMPAIGN}/campaign.py", f"{CAMPAIGN}/environment.sh",
+BREEZE_PATHS = ["src", "ext", "Project.toml", "Artifacts.toml", "benchmarking/src",  # Artifacts.toml: the P3 tables
+                f"{CAMPAIGN}/campaign.py", f"{CAMPAIGN}/environment.sh",
                 "benchmarking/distributed/rorqual/run_case.py", "benchmarking/distributed/rorqual/rank.sh",
                 "benchmarking/distributed/distributed_cbl_benchmark.jl",
                 "benchmarking/distributed/oceananigans_rectilinear_buoyancy.jl",
