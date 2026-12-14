@@ -34,7 +34,12 @@ nonhydrostatic case, on 1, 2 and 4 GPUs with NCCL. The one difference from 2026-
   because it never transposes.
 - 4 GPUs are faster than 2 for both models, as on 2026-12-06.
 
-![Time per step and pressure solve on 1, 2 and 4 GPUs, before the tiled transpose](before_weak_scaling.png)
+![Time per step on 1, 2 and 4 GPUs, split into the three pressure solves and the rest of the step, with the weak-scaling efficiency](before_weak_scaling.png)
+
+Each bar is one step: in blue, 3 × the median pressure solve (timed on its own, one solve per RK3
+stage); in grey, the rest of the step (step time minus those solves). From 1 to 2 GPUs the anelastic
+step grows by 88 ms, 78 ms of it in the solves, and the nonhydrostatic step by 88 ms, 77 ms of it in
+the solves; the rest of the step grows by 10 and 11 ms.
 
 The table and figure are written by `python3 report.py` ([summary.md](summary.md),
 [summary.csv](summary.csv)).

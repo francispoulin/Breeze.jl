@@ -5,7 +5,8 @@ Reads measurements.csv here and, for comparison, the "before" runs of
 ../tiled_transpose_2026-12-06/measurements.csv (2 and 4 GPUs; its 1-GPU runs used the serial
 solver, which never transposes, so they are not compared). Writes summary.csv, summary.md and
 before_weak_scaling.png/.svg. Values are means over the repetitions of each case; weak-scaling
-efficiency is the 1-GPU time over the N-GPU time. GPU counts with no completed run are left out.
+efficiency is the 1-GPU time over the N-GPU time. The figure splits each step into its pressure solves
+and the rest (see plot_weak_scaling). GPU counts with no completed run are left out.
 
 The functions read_runs, style, save and plot_weak_scaling are reused by
 ../cutensor_transpose_2026-12-11/report.py.
@@ -26,7 +27,9 @@ EARLIER = RESULTS.parent / "tiled_transpose_2026-12-06" / "measurements.csv"
 SERIES_COLORS = ["#257de0", "#f47230", "#00b894", "#f2a600"]
 PRIMARY_INK, SECONDARY_INK, GRIDLINE, BASELINE = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
 DYNAMICS_NAMES = {"anelastic": "Anelastic", "oceananigans_nonhydrostatic": "Nonhydrostatic"}
-MEASURES = {"step": "Time per step (ms)", "solve": "Pressure solve (ms)"}
+# One pressure solve per RK3 stage: the Nsight captures show 12 transposes per step, 4 per solve.
+SOLVES_PER_STEP = 3
+SOLVE_COLOR, REST_COLOR = SERIES_COLORS[0], "#c4c4c4"  # the rest of the step is context, in neutral grey
 
 
 def mean(values):
@@ -115,48 +118,82 @@ def save(figure, name):
     plt.close(figure)
 
 
+def gpu_label(gpus):
+    return f"{gpus} GPU" + ("s" if gpus > 1 else "")
+
+
 def plot_weak_scaling(runs, versions, labels, name, title):
-    """One panel per model and measure: grouped bars by GPU count, one bar per version (mean of the
-    repetitions, each repetition a dot), labelled with the mean and, beyond one GPU, the efficiency."""
+    """Time per step as one horizontal bar per case, split into the pressure solves (SOLVES_PER_STEP times
+    the mean over the runs of each run's median standalone solve) and the rest of the step (the mean step
+    time minus those solves). One panel per model, one block of rows per version (headed by its label
+    when there is more than one), the step time at each bar end and the weak-scaling efficiency, the
+    1-GPU step time over the N-GPU step time, in a column on the right."""
     dynamics_list = [d for d in DYNAMICS_NAMES if any(key[1] == d for key in runs)]
     gpu_counts = sorted({key[2] for key in runs})
-    figure, axes = plt.subplots(len(MEASURES), len(dynamics_list), figsize=(5.2 * len(dynamics_list), 7.4),
+    headed = len(versions) > 1
+    rows, headers, y = [], [], 0.0
+    for version in versions:
+        if headed:
+            headers.append((y, version))
+            y += 1
+        for gpus in gpu_counts:
+            rows.append((y, version, gpus))
+            y += 1
+        y += 0.5
+    bottom_row = y - 1.5
+
+    # Sizes in inches: rows of 0.3, the panels' width, and the space for the efficiency column
+    row_height, panel_width, column_width, gap = 0.3, 4.6, 0.7, 0.5
+    top, base, left = 1.05, 0.95, 1.0
+    width = left + len(dynamics_list) * (panel_width + column_width) + (len(dynamics_list) - 1) * gap + 0.1
+    height = top + base + row_height * (bottom_row + 2)
+    figure, axes = plt.subplots(1, len(dynamics_list), figsize=(width, height), sharex=True, sharey=True,
                                 squeeze=False)
-    width = 0.8 / len(versions)
-    for column, dynamics in enumerate(dynamics_list):
-        for row, (measure, ylabel) in enumerate(MEASURES.items()):
-            axis = axes[row][column]
-            for index, version in enumerate(versions):
-                for position, gpus in enumerate(gpu_counts):
-                    case = runs.get((version, dynamics, gpus))
-                    if case is None:
-                        continue
-                    x = position + (index - (len(versions) - 1) / 2) * width
-                    value = mean(case[measure])
-                    axis.bar(x, value, width, color=SERIES_COLORS[index], edgecolor="white", linewidth=2,
-                             label=labels[version] if position == 0 else None)
-                    axis.scatter([x] * len(case[measure]), case[measure], s=10, color=PRIMARY_INK, zorder=3)
-                    one = runs.get((version, dynamics, 1))
-                    text = f"{value:.0f}" if measure == "step" else f"{value:.1f}"
-                    if one and gpus > 1:
-                        text += f"\n{100 * mean(one[measure]) / value:.0f}%"
-                    axis.annotate(text, (x, max(case[measure])), xytext=(0, 3), textcoords="offset points",
-                                  ha="center", va="bottom", color=PRIMARY_INK, fontsize=7.5)
-            axis.set_xticks(range(len(gpu_counts)), [f"{g} GPU" + ("s" if g > 1 else "") for g in gpu_counts])
-            axis.set_ylim(0, axis.get_ylim()[1] * 1.12)
-            style(axis, f"{DYNAMICS_NAMES[dynamics]}: {ylabel.split(' (')[0].lower()}", ylabel)
-    figure.suptitle(title, color=PRIMARY_INK, fontsize=12, x=0.01, ha="left")
-    figure.text(0.01, -0.01, "Bars: mean of the repetitions (dots). Percentages: weak-scaling efficiency, "
-                "1-GPU time over N-GPU time. 512³ cells per GPU, Float32, NCCL; 1 GPU uses the distributed "
-                "1×1 solver.", color=SECONDARY_INK, fontsize=8, ha="left")
-    if len(versions) > 1:
-        # One legend row between the title and the panels, clear of the bar labels
-        handles, names = axes[0][0].get_legend_handles_labels()
-        figure.legend(handles, names, loc="upper left", bbox_to_anchor=(0.01, 0.955), ncol=len(versions),
-                      frameon=False, labelcolor=SECONDARY_INK, fontsize=9)
-        figure.tight_layout(rect=(0, 0, 1, 0.93))
-    else:
-        figure.tight_layout()
+    figure.subplots_adjust(left=left / width, right=1 - (column_width + 0.1) / width, top=1 - top / height,
+                           bottom=base / height, wspace=(column_width + gap) / panel_width)
+    longest = max(mean(case["step"]) for case in runs.values())
+    for axis, dynamics in zip(axes[0], dynamics_list):
+        for y, version, gpus in rows:
+            case = runs.get((version, dynamics, gpus))
+            if case is None:
+                continue
+            step = mean(case["step"])
+            solves = SOLVES_PER_STEP * mean(case["solve_median"])
+            axis.barh(y, solves, 0.7, color=SOLVE_COLOR, edgecolor="white", linewidth=1.5)
+            axis.barh(y, step - solves, 0.7, left=solves, color=REST_COLOR, edgecolor="white", linewidth=1.5)
+            axis.annotate(f"{step:.0f} ms", (step, y), xytext=(5, 0), textcoords="offset points", va="center",
+                          color=PRIMARY_INK, fontsize=9)
+            one = runs.get((version, dynamics, 1))
+            efficiency = "—" if gpus == 1 else f"{100 * mean(one['step']) / step:.0f}%" if one else ""
+            axis.text(1 + column_width / panel_width, y, efficiency, transform=axis.get_yaxis_transform(),
+                      ha="right", va="center", color=PRIMARY_INK, fontsize=9)
+        for y, version in headers:
+            axis.text(0, y, labels[version], ha="left", va="center", color=PRIMARY_INK, fontsize=9.5,
+                      fontweight="bold")
+        axis.text(1 + column_width / panel_width, -1, "Efficiency", transform=axis.get_yaxis_transform(),
+                  ha="right", va="center", color=SECONDARY_INK, fontsize=9)
+        axis.set_title(DYNAMICS_NAMES[dynamics], color=PRIMARY_INK, fontsize=11, loc="left")
+        axis.set_xlabel("Time per step (ms)", color=SECONDARY_INK)
+        axis.grid(axis="x", color=GRIDLINE, linewidth=0.8)
+        axis.set_axisbelow(True)
+        for side in ("top", "right", "left"):
+            axis.spines[side].set_visible(False)
+        axis.spines["bottom"].set_color(BASELINE)
+        axis.tick_params(colors=SECONDARY_INK, length=0)
+    axes[0][0].set_yticks([y for y, _, _ in rows], [gpu_label(gpus) for _, _, gpus in rows])
+    axes[0][0].set_ylim(bottom_row + 0.6, -1.6)  # first row on top, room for the column header
+    axes[0][0].set_xlim(0, 1.12 * longest)
+
+    figure.text(left / width, 1 - 0.3 / height, title, color=PRIMARY_INK, fontsize=12, ha="left", va="center")
+    handles = [plt.Rectangle((0, 0), 1, 1, color=SOLVE_COLOR), plt.Rectangle((0, 0), 1, 1, color=REST_COLOR)]
+    figure.legend(handles, [f"{SOLVES_PER_STEP} pressure solves (one per RK3 stage)", "Rest of the step"],
+                  loc="center left", bbox_to_anchor=(left / width - 0.01, 1 - 0.62 / height), ncol=2,
+                  frameon=False, labelcolor=PRIMARY_INK, fontsize=9, handlelength=1.2)
+    figure.text(left / width, 0.22 / height,
+                f"512³ cells per GPU, Float32, NCCL; 1 GPU runs the distributed 1×1 solver. Step: mean of the runs. "
+                f"Pressure solves: {SOLVES_PER_STEP} × the median solve timed on its own.\n"
+                "Efficiency: 1-GPU step time ÷ N-GPU step time, so 100% means adding GPUs (and cells) costs no time.",
+                color=SECONDARY_INK, fontsize=8, ha="left", va="bottom")
     save(figure, name)
 
 
@@ -166,7 +203,8 @@ def main():
     rows = summarize(runs, earlier)
     write_tables(rows)
     plot_weak_scaling(runs, ["before"], {"before": "Oceananigans 0.117.2 (permutedims!)"}, "before_weak_scaling",
-                      "Weak scaling before the tiled transpose, Rondeau A100s")
+                      "Before the tiled transpose (permutedims!), Rondeau A100s: "
+                      "beyond 1 GPU, the step grows mostly in the pressure solves")
     print((RESULTS / "summary.md").read_text())
 
 
