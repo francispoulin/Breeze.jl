@@ -20,7 +20,8 @@ batched_transpose!). Distributed allocations then run validate_tiled_transpose.j
 on a small grid (100×72×32 cells per rank: not square, not a multiple of the 32×32 tile), which
 must print TILED_TRANSPOSE_VALIDATION_OK. Then come the timing launches, REPETITIONS of each
 version and model, with the order of the versions and of the models alternating between
-repetitions. Launches already COMPLETE are skipped, so resubmitting an allocation resumes it.
+repetitions. Launches already COMPLETE are skipped, so resubmitting an allocation resumes it; an
+allocation stops after MAXIMUM_FAILURES_IN_A_ROW failed launches in a row.
 
     campaign.py prepare STUDY --oceananigans=CHECKOUT   freeze sources and environments, write plan.json
     campaign.py submit STUDY [LAYOUT ...]               one sbatch per layout (default: all)
@@ -67,6 +68,7 @@ LAYOUTS = {"1g_serial": dict(gpus=1, distributed=False), "1g": dict(gpus=1, dist
 VALIDATION_STEPS = 3
 LAUNCH_MINUTES = 30
 ALLOCATION_TIME = "03:00:00"
+MAXIMUM_FAILURES_IN_A_ROW = 2
 
 # Sources the launches need, frozen from the checkout's HEAD by `prepare`.
 BREEZE_PATHS = ["src", "ext", "Project.toml", "benchmarking/src", f"{CAMPAIGN}/campaign.py", f"{CAMPAIGN}/environment.sh",
@@ -423,6 +425,7 @@ def run(study, layout):
         with (directory / f"environment_{allocation['job_id']}.log").open("w") as handle:
             subprocess.run(["bash", "-c", environment], stdout=handle, stderr=subprocess.STDOUT)
         check_environments(study, config, directory)
+        failures_in_a_row = 0
         for launch in launches:
             previous = study / "launches" / layout / launch["name"] / "status.json"
             if previous.exists() and read_json(previous)["state"] == "COMPLETE":
@@ -430,6 +433,10 @@ def run(study, layout):
             print(f"{timestamp()} START {launch['name']}", flush=True)
             status = run_launch(study, config, launch)
             print(f"{timestamp()} {status['state']} {launch['name']} {status.get('error', '')}", flush=True)
+            failures_in_a_row = 0 if status["state"] == "COMPLETE" else failures_in_a_row + 1
+            # Stop rather than spend a whole-node allocation on a broken setup; resubmitting resumes.
+            if failures_in_a_row == MAXIMUM_FAILURES_IN_A_ROW:
+                raise RuntimeError(f"{failures_in_a_row} launches in a row failed; stopping this allocation")
         states = [read_json(study / "launches" / layout / launch["name"] / "status.json")["state"] for launch in launches]
         allocation["state"] = "COMPLETE" if all(state == "COMPLETE" for state in states) else "FINISHED_WITH_FAILURES"
     except Exception as error:
