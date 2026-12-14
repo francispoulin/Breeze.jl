@@ -8,8 +8,8 @@ before_weak_scaling.png/.svg. Values are means over the repetitions of each case
 efficiency is the 1-GPU time over the N-GPU time. The figure splits each step into its pressure solves
 and the rest (see plot_weak_scaling). GPU counts with no completed run are left out.
 
-The functions read_runs, style, save and plot_weak_scaling are reused by
-../cutensor_transpose_2026-12-11/report.py.
+The functions read_runs, serial_step_ms, save and plot_weak_scaling are reused by
+../tiled_weak_scaling_2026-12-11/report.py.
 """
 
 import csv
@@ -96,17 +96,6 @@ def write_tables(rows):
     (RESULTS / "summary.md").write_text("\n".join(lines) + "\n")
 
 
-def style(axis, title, ylabel):
-    axis.set_title(title, color=PRIMARY_INK, fontsize=11, loc="left")
-    axis.set_ylabel(ylabel, color=SECONDARY_INK)
-    axis.grid(axis="y", color=GRIDLINE, linewidth=0.8)
-    axis.set_axisbelow(True)
-    for side in ("top", "right", "left"):
-        axis.spines[side].set_visible(False)
-    axis.spines["bottom"].set_color(BASELINE)
-    axis.tick_params(colors=SECONDARY_INK, length=0)
-
-
 def save(figure, name):
     """Write name.png and a reproducible name.svg with no trailing whitespace to RESULTS, with the
     save() of ../tiled_transpose_2026-12-06/report.py."""
@@ -119,15 +108,26 @@ def save(figure, name):
 
 
 def gpu_label(gpus):
-    return f"{gpus} GPU" + ("s" if gpus > 1 else "")
+    return "1 GPU (1×1 distributed)" if gpus == 1 else f"{gpus} GPUs"
 
 
-def plot_weak_scaling(runs, versions, labels, name, title):
+def serial_step_ms(path, versions):
+    """dynamics -> mean time per step (ms) over the completed 1-GPU runs of versions in path, which used
+    the serial solver: it transforms x and y together and never transposes."""
+    steps = {}
+    for (_, dynamics, gpus), case in read_runs(path, versions).items():
+        if gpus == 1:
+            steps.setdefault(dynamics, []).extend(case["step"])
+    return {dynamics: mean(values) for dynamics, values in steps.items()}
+
+
+def plot_weak_scaling(runs, versions, labels, name, title, serial=None):
     """Time per step as one horizontal bar per case, split into the pressure solves (SOLVES_PER_STEP times
     the mean over the runs of each run's median standalone solve) and the rest of the step (the mean step
     time minus those solves). One panel per model, one block of rows per version (headed by its label
     when there is more than one), the step time at each bar end and the weak-scaling efficiency, the
-    1-GPU step time over the N-GPU step time, in a column on the right."""
+    1-GPU (1×1 distributed) step time over the N-GPU step time, in a column on the right. serial, if
+    given, maps each model to the serial solver's 1-GPU step time, drawn as a black line."""
     dynamics_list = [d for d in DYNAMICS_NAMES if any(key[1] == d for key in runs)]
     gpu_counts = sorted({key[2] for key in runs})
     headed = len(versions) > 1
@@ -144,7 +144,8 @@ def plot_weak_scaling(runs, versions, labels, name, title):
 
     # Sizes in inches: rows of 0.3, the panels' width, and the space for the efficiency column
     row_height, panel_width, column_width, gap = 0.3, 4.6, 0.7, 0.5
-    top, base, left = 1.05, 0.95, 1.0
+    footnote_lines = 4 if serial else 3
+    top, base, left, margin = 1.05, 0.5 + 0.17 * footnote_lines, 1.75, 0.15
     width = left + len(dynamics_list) * (panel_width + column_width) + (len(dynamics_list) - 1) * gap + 0.1
     height = top + base + row_height * (bottom_row + 2)
     figure, axes = plt.subplots(1, len(dynamics_list), figsize=(width, height), sharex=True, sharey=True,
@@ -167,6 +168,13 @@ def plot_weak_scaling(runs, versions, labels, name, title):
             efficiency = "—" if gpus == 1 else f"{100 * mean(one['step']) / step:.0f}%" if one else ""
             axis.text(1 + column_width / panel_width, y, efficiency, transform=axis.get_yaxis_transform(),
                       ha="right", va="center", color=PRIMARY_INK, fontsize=9)
+        if serial and dynamics in serial:
+            for version in versions:  # one segment per block, clear of the block headers
+                block = [y for y, row_version, _ in rows if row_version == version]
+                axis.vlines(serial[dynamics], min(block) - 0.45, max(block) + 0.45, color=PRIMARY_INK,
+                            linewidth=1.2, zorder=3)
+            axis.annotate(f"1 GPU, serial solver: {serial[dynamics]:.0f} ms", (serial[dynamics], -1), xytext=(-4, 0),
+                          textcoords="offset points", ha="right", va="center", color=PRIMARY_INK, fontsize=8.5)
         for y, version in headers:
             axis.text(0, y, labels[version], ha="left", va="center", color=PRIMARY_INK, fontsize=9.5,
                       fontweight="bold")
@@ -184,15 +192,19 @@ def plot_weak_scaling(runs, versions, labels, name, title):
     axes[0][0].set_ylim(bottom_row + 0.6, -1.6)  # first row on top, room for the column header
     axes[0][0].set_xlim(0, 1.12 * longest)
 
-    figure.text(left / width, 1 - 0.3 / height, title, color=PRIMARY_INK, fontsize=12, ha="left", va="center")
+    figure.text(margin / width, 1 - 0.3 / height, title, color=PRIMARY_INK, fontsize=12, ha="left", va="center")
     handles = [plt.Rectangle((0, 0), 1, 1, color=SOLVE_COLOR), plt.Rectangle((0, 0), 1, 1, color=REST_COLOR)]
     figure.legend(handles, [f"{SOLVES_PER_STEP} pressure solves (one per RK3 stage)", "Rest of the step"],
-                  loc="center left", bbox_to_anchor=(left / width - 0.01, 1 - 0.62 / height), ncol=2,
+                  loc="center left", bbox_to_anchor=(margin / width - 0.005, 1 - 0.62 / height), ncol=2,
                   frameon=False, labelcolor=PRIMARY_INK, fontsize=9, handlelength=1.2)
-    figure.text(left / width, 0.22 / height,
-                f"512³ cells per GPU, Float32, NCCL; 1 GPU runs the distributed 1×1 solver. Step: mean of the runs. "
-                f"Pressure solves: {SOLVES_PER_STEP} × the median solve timed on its own.\n"
-                "Efficiency: 1-GPU step time ÷ N-GPU step time, so 100% means adding GPUs (and cells) costs no time.",
+    figure.text(margin / width, 0.15 / height,
+                f"512³ cells per GPU, Float32, NCCL. Step: mean of the runs. Pressure solves: {SOLVES_PER_STEP} × the "
+                "median solve, timed on its own.\n1 GPU (1×1 distributed): the distributed solver on one GPU, which "
+                "transposes like 2 and 4 GPUs; it is the efficiency baseline."
+                + ("\nBlack line: the serial solver on 1 GPU (2026-12-06 runs), which never transposes and is "
+                   "faster than the 1×1 distributed solver." if serial else "") +
+                "\nEfficiency: 1-GPU (1×1) step time ÷ N-GPU step time, so 100% means adding GPUs (and cells) costs "
+                "no time.",
                 color=SECONDARY_INK, fontsize=8, ha="left", va="bottom")
     save(figure, name)
 
@@ -204,7 +216,8 @@ def main():
     write_tables(rows)
     plot_weak_scaling(runs, ["before"], {"before": "Oceananigans 0.117.2 (permutedims!)"}, "before_weak_scaling",
                       "Before the tiled transpose (permutedims!), Rondeau A100s: "
-                      "beyond 1 GPU, the step grows mostly in the pressure solves")
+                      "beyond 1 GPU, the step grows mostly in the pressure solves",
+                      serial=serial_step_ms(EARLIER, {"before"}))
     print((RESULTS / "summary.md").read_text())
 
 

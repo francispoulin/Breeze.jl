@@ -1,0 +1,28 @@
+┌ Warning: We are building a Distributed architecture on a single MPI rank.
+│ This can occur when MPI is incorrectly configured.
+│ See https://juliaparallel.org/MPI.jl/stable/configuration/ for more details.
+└ @ Oceananigans.DistributedComputations ~/Oceananigans-cutensor-transpose/src/DistributedComputations/distributed_architectures.jl:280
+┌ Warning: We are building a Distributed architecture on a single MPI rank.
+│ This can occur when MPI is incorrectly configured.
+│ See https://juliaparallel.org/MPI.jl/stable/configuration/ for more details.
+└ @ Oceananigans.DistributedComputations ~/Oceananigans-cutensor-transpose/src/DistributedComputations/distributed_architectures.jl:280
+┌ Warning: We are building a Distributed architecture on a single MPI rank.
+│ This can occur when MPI is incorrectly configured.
+│ See https://juliaparallel.org/MPI.jl/stable/configuration/ for more details.
+└ @ Oceananigans.DistributedComputations ~/Oceananigans-cutensor-transpose/src/DistributedComputations/distributed_architectures.jl:280
+TRANSPOSE y_transforms=permutation(2,1,3),permutation(2,1,3)
+TRANSPOSE_METHODS tiled=/u/ajtse/Oceananigans-cutensor-transpose/src/Solvers/batched_transpose.jl:93 permutedims=/u/ajtse/Breeze.jl/.runtime/cutensor_transpose_2026-12-11/breeze/benchmarking/distributed/validate_tiled_transpose.jl:187
+COMPARE case=oceananigans_nonhydrostatic ranks=1 size=512x512x512 against=repeat_control stage=solve field=pressure identical=true finite=true max_abs_difference=0.000e+00
+COMPARE case=oceananigans_nonhydrostatic ranks=1 size=512x512x512 against=repeat_control stage=final field=u identical=true finite=true max_abs_difference=0.000e+00
+COMPARE case=oceananigans_nonhydrostatic ranks=1 size=512x512x512 against=repeat_control stage=final field=v identical=true finite=true max_abs_difference=0.000e+00
+COMPARE case=oceananigans_nonhydrostatic ranks=1 size=512x512x512 against=repeat_control stage=final field=w identical=true finite=true max_abs_difference=0.000e+00
+COMPARE case=oceananigans_nonhydrostatic ranks=1 size=512x512x512 against=repeat_control stage=final field=b identical=true finite=true max_abs_difference=0.000e+00
+COMPARE case=oceananigans_nonhydrostatic ranks=1 size=512x512x512 against=repeat_control stage=final field=pressure identical=true finite=true max_abs_difference=0.000e+00
+COMPARE case=oceananigans_nonhydrostatic ranks=1 size=512x512x512 against=permutedims! stage=solve field=pressure identical=true finite=true max_abs_difference=0.000e+00
+COMPARE case=oceananigans_nonhydrostatic ranks=1 size=512x512x512 against=permutedims! stage=final field=u identical=true finite=true max_abs_difference=0.000e+00
+COMPARE case=oceananigans_nonhydrostatic ranks=1 size=512x512x512 against=permutedims! stage=final field=v identical=true finite=true max_abs_difference=0.000e+00
+COMPARE case=oceananigans_nonhydrostatic ranks=1 size=512x512x512 against=permutedims! stage=final field=w identical=true finite=true max_abs_difference=0.000e+00
+COMPARE case=oceananigans_nonhydrostatic ranks=1 size=512x512x512 against=permutedims! stage=final field=b identical=true finite=true max_abs_difference=0.000e+00
+COMPARE case=oceananigans_nonhydrostatic ranks=1 size=512x512x512 against=permutedims! stage=final field=pressure identical=true finite=true max_abs_difference=0.000e+00
+TILED_TRANSPOSE_VALIDATION_OK case=oceananigans_nonhydrostatic ranks=1 distributed=true size=512x512x512 steps=3
+[rondeau:2177093] PMIX ERROR: NO-PERMISSIONS in file dstore_base.c at line 237

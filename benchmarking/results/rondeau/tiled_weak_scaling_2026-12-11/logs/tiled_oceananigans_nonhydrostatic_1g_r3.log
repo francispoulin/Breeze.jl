@@ -1,0 +1,33 @@
+┌ Warning: We are building a Distributed architecture on a single MPI rank.
+│ This can occur when MPI is incorrectly configured.
+│ See https://juliaparallel.org/MPI.jl/stable/configuration/ for more details.
+└ @ Oceananigans.DistributedComputations ~/Oceananigans-cutensor-transpose/src/DistributedComputations/distributed_architectures.jl:280
+PLACEMENT rank=0 host=rondeau gpu_uuid=3cc138cf-9b95-c6e6-9b51-330b5d985885 communicator=NCCLCommunicator threads=1 pool=none
+DEVICE rank=0 uuid=3cc138cf-9b95-c6e6-9b51-330b5d985885 visible=0
+┌ Warning: We are building a Distributed architecture on a single MPI rank.
+│ This can occur when MPI is incorrectly configured.
+│ See https://juliaparallel.org/MPI.jl/stable/configuration/ for more details.
+└ @ Oceananigans.DistributedComputations ~/Oceananigans-cutensor-transpose/src/DistributedComputations/distributed_architectures.jl:280
+┌ Warning: We are building a Distributed architecture on a single MPI rank.
+│ This can occur when MPI is incorrectly configured.
+│ See https://juliaparallel.org/MPI.jl/stable/configuration/ for more details.
+└ @ Oceananigans.DistributedComputations ~/Oceananigans-cutensor-transpose/src/DistributedComputations/distributed_architectures.jl:280
+TRANSPOSE rank=0 cutensor=false y_transforms=permutation(2,1,3),permutation(2,1,3)
+┌ Info: Distributed CBL benchmark
+│   dynamics_name = "oceananigans_nonhydrostatic"
+│   FT = Float32
+│   (Nx, Ny, Nz) = (512, 512, 512)
+│   partition = (1, 1)
+│   nranks = 1
+│   Δt = 10.0
+│   time_steps = 100
+│   communication_name = "NCCL"
+│   communicator_type = "NCCLCommunicator"
+│   cutensor = false
+└   profile = false
+TIMING_START communication=NCCL steps=100
+TIMING_END communication=NCCL elapsed_seconds=23.763454798
+PRESSURE_SOLVE communication=NCCL calls=50 mean_ms=40.5365 median_ms=40.5281 min_ms=40.4817 max_ms=40.6820
+VALIDATION rank=0 fields_finite=true gpu_used_bytes=11565334528
+RESULT machine=rondeau dynamics=oceananigans_nonhydrostatic float=Float32 size=512x512x512 partition=1x1 gpus=1 steps=100 seconds_per_step=2.3763e-01 points_per_second=5.6481e+08 points_per_second_per_gpu=5.6481e+08 max_abs_w=2.108313e-05 communication=NCCL fields_finite=true
+[rondeau:1729441] PMIX ERROR: NO-PERMISSIONS in file dstore_base.c at line 237

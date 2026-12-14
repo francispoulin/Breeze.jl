@@ -1,0 +1,4 @@
+2026-12-14T21:08:25Z start anelastic on GPU 1
+2026-12-14T21:12:52Z exit 0 anelastic
+2026-12-14T21:12:52Z start oceananigans_nonhydrostatic on GPU 1
+2026-12-14T21:15:18Z exit 0 oceananigans_nonhydrostatic

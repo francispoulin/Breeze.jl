@@ -8,6 +8,8 @@ with three repetitions: Oceananigans 0.117.2 from the registry, whose pressure s
 GPUArrays' `permutedims!` around every GPU y-FFT, for the Breeze anelastic CBL and the Oceananigans
 nonhydrostatic case, on 1, 2 and 4 GPUs with NCCL. The one difference from 2026-12-06 is the
 1-GPU baseline, which now runs the distributed solver ([Which 1-GPU path](#which-1-gpu-path)).
+The same cases with the tiled transpose, and the comparison, are in
+[../tiled_weak_scaling_2026-12-11](../tiled_weak_scaling_2026-12-11/README.md).
 
 ## Results
 
@@ -39,7 +41,9 @@ nonhydrostatic case, on 1, 2 and 4 GPUs with NCCL. The one difference from 2026-
 Each bar is one step: in blue, 3 × the median pressure solve (timed on its own, one solve per RK3
 stage); in grey, the rest of the step (step time minus those solves). From 1 to 2 GPUs the anelastic
 step grows by 88 ms, 78 ms of it in the solves, and the nonhydrostatic step by 88 ms, 77 ms of it in
-the solves; the rest of the step grows by 10 and 11 ms.
+the solves; the rest of the step grows by 10 and 11 ms. The black line is the serial solver on one
+GPU (2026-12-06), 211.5 and 212.3 ms per step: it never transposes, so it is faster than the 1×1
+distributed solver that the efficiencies are measured against.
 
 The table and figure are written by `python3 report.py` ([summary.md](summary.md),
 [summary.csv](summary.csv)).
@@ -104,10 +108,11 @@ captures of 2 timed steps confirm it, one per model:
 - [report.py](report.py): tables and figure.
 
 The 1- and 2-GPU launches ran on 2026-12-11 from 16:40 to 17:30 UTC. The campaign was then
-stopped while it waited for GPUs, so that the cuTENSOR campaign
-([../cutensor_transpose_2026-12-11](../cutensor_transpose_2026-12-11/README.md)) could use the free
+stopped while it waited for GPUs, so that the tiled runs of
+[../tiled_weak_scaling_2026-12-11](../tiled_weak_scaling_2026-12-11/README.md) could use the free
 GPUs without overlapping a 4-GPU launch. One script then ran the remaining launches one at a time
-([../cutensor_transpose_2026-12-11/checks/run_chain.sh](../cutensor_transpose_2026-12-11/checks/run_chain.sh)):
-that campaign's 1- and 2-GPU launches, then this campaign, resumed, whose 4-GPU launches waited until
-all four GPUs were free and ran on 2026-12-13 from 22:58 to 23:30 UTC, then that campaign's 4-GPU
-launches. No launch found another user's process on its GPUs.
+(`/u/ajtse/Breeze.jl/.runtime/cutensor_transpose_2026-12-11/run_chain.sh`, outside the repository,
+which also ran a cuTENSOR comparison that is not part of these results): the tiled 1- and 2-GPU
+launches, then this campaign, resumed, whose 4-GPU launches waited until all four GPUs were free and
+ran on 2026-12-13 from 22:58 to 23:30 UTC, then the tiled 4-GPU launches. No launch found another
+user's process on its GPUs.
