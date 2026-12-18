@@ -13,11 +13,10 @@ distributed solver on a 1×1 partition, which transposes like 2 and 4 GPUs
 
 ## Results
 
-![Time per step before and after the tiled transpose on 1, 2 and 4 GPUs, split into the three pressure solves and the rest of the step, with the weak-scaling efficiency and the serial solver's 1-GPU time](tiled_weak_scaling.png)
+![Weak-scaling step efficiency for both models drops from 1 to 2 GPUs and recovers partly at 4 GPUs, both before and after the tiled transpose](tiled_weak_scaling.png)
 
-Each bar is one step: in blue, 3 × the median pressure solve (timed on its own, one solve per RK3
-stage); in grey, the rest of the step (step time minus those solves). The black line is the serial
-solver on one GPU (2026-12-06), which never transposes.
+The dashed line shows `permutedims!` and the solid line shows the tiled `batched_transpose!`.
+Each line starts at 100% using its own 1-GPU (1×1 distributed) step time as the baseline.
 
 | Model | GPUs | Runs (before/tiled) | Step ms: before | tiled | Saved | Solve ms: before | tiled | Saved × 3 solves | Step efficiency: before | tiled | Solve efficiency: before | tiled |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|

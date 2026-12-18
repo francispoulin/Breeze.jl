@@ -8,7 +8,7 @@ before_weak_scaling.png/.svg. Values are means over the repetitions of each case
 efficiency is the 1-GPU time over the N-GPU time. The figure splits each step into its pressure solves
 and the rest (see plot_weak_scaling). GPU counts with no completed run are left out.
 
-The functions read_runs, serial_step_ms, save and plot_weak_scaling are reused by
+The functions read_runs, serial_step_ms and save are reused by
 ../tiled_weak_scaling_2026-12-11/report.py.
 """
 

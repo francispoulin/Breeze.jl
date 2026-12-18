@@ -23,7 +23,10 @@ mean, spread, read_runs = before_report.mean, before_report.spread, before_repor
 DYNAMICS_NAMES, SOLVES_PER_STEP = before_report.DYNAMICS_NAMES, before_report.SOLVES_PER_STEP
 
 VERSIONS = ["before", "tiled"]
-LABELS = {"before": "Before: permutedims! (Oceananigans 0.117.2)", "tiled": "After: tiled batched_transpose!"}
+STYLES = {
+    "before": dict(label="Before (permutedims!)", color="#526479", linestyle="--", marker="s"),
+    "tiled": dict(label="Tiled (batched_transpose!)", color="#006bc4", linestyle="-", marker="o"),
+}
 
 
 def summarize(runs, serial):
@@ -79,15 +82,58 @@ def write_tables(rows, serial):
     (RESULTS / "summary.md").write_text("\n".join(lines) + "\n")
 
 
+def plot_efficiency(rows):
+    """Compare whole-step weak-scaling efficiency against each version's distributed 1-GPU run."""
+    figure, axes = before_report.plt.subplots(1, len(DYNAMICS_NAMES), figsize=(11, 5), sharey=True)
+    figure.subplots_adjust(left=0.09, right=0.98, bottom=0.20, top=0.74, wspace=0.11)
+    ink, muted = before_report.PRIMARY_INK, before_report.SECONDARY_INK
+    for axis, (dynamics, name) in zip(axes, DYNAMICS_NAMES.items()):
+        cases = [row for row in rows if row["dynamics"] == dynamics]
+        gpus = [row["gpus"] for row in cases]
+        for version in VERSIONS:
+            efficiency = [row[f"{version}_step_efficiency"] for row in cases]
+            style = STYLES[version]
+            axis.plot(gpus, efficiency, **style, linewidth=2.3, markersize=7, markeredgecolor="white")
+            for count, value in zip(gpus, efficiency):
+                if count == 1 or value is None:
+                    continue
+                above = version == "before"
+                axis.annotate(f"{value:.1%}", (count, value), textcoords="offset points",
+                              xytext=(17 if above and count == 2 else 0, 9 if above else -9),
+                              ha="center", va="bottom" if above else "top", color=style["color"],
+                              fontsize=10, fontweight="bold",
+                              bbox=dict(facecolor="white", edgecolor="none", pad=0.5))
+
+        axis.set_title(name, fontsize=13, fontweight="bold", color=ink, pad=10)
+        axis.set_xlabel("GPUs", color=ink, labelpad=6)
+        axis.set_xticks(gpus)
+        axis.margins(x=0.09)
+        axis.set_ylim(0.65, 1.02)
+        axis.yaxis.set_major_formatter("{x:.0%}")
+        axis.grid(axis="y", color=before_report.GRIDLINE)
+        axis.set_axisbelow(True)
+        axis.tick_params(colors=muted, length=0, pad=6)
+        for spine in axis.spines.values():
+            spine.set_visible(False)
+
+    axes[0].set_ylabel("Step efficiency", color=ink, labelpad=10)
+    figure.suptitle("Weak-scaling efficiency before and after the tiled transpose",
+                    fontsize=17, fontweight="bold", color=ink)
+    figure.legend(*axes[0].get_legend_handles_labels(), loc="upper center", bbox_to_anchor=(0.5, 0.92),
+                  ncol=2, frameon=False, handlelength=3, fontsize=11, labelcolor=ink)
+    figure.text(0.5, 0.035, "Rondeau A100s  ·  512³ cells per GPU  ·  Float32  ·  NCCL  ·  "
+                "Each line uses its own 1-GPU distributed step time as the 100% baseline.",
+                ha="center", color=muted, fontsize=9)
+    before_report.save(figure, "tiled_weak_scaling")
+
+
 def main():
     runs = read_runs(BEFORE / "measurements.csv", versions={"before"})
     runs.update(read_runs(RESULTS / "measurements.csv", versions={"tiled"}))
     serial = before_report.serial_step_ms(before_report.EARLIER, {"before", "after"})
     rows = summarize(runs, serial)
     write_tables(rows, serial)
-    before_report.plot_weak_scaling(runs, VERSIONS, LABELS, "tiled_weak_scaling",
-                                    "Tiled transpose, Rondeau A100s: every step is about 55 ms faster, "
-                                    "all of it in the pressure solves", serial=serial)
+    plot_efficiency(rows)
     print((RESULTS / "summary.md").read_text())
 
 
